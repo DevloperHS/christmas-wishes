@@ -5,17 +5,21 @@ export const FONT = '"SF Pro Rounded",ui-rounded,Nunito,"Arial Rounded MT Bold",
 const letters = (s: string): string[] => { const S = (Intl as any).Segmenter; return S ? Array.from(new S(undefined, { granularity: 'grapheme' }).segment(s), (x: any) => x.segment) : Array.from(s); };
 /** Turns a picture of words into words made of smoke. The letters only say where smoke is; what you see is drifting, torn, see-through smoke in the letters' own colours. */
 export function smokeMat(calm: boolean, o: { soft: number; wisp: number; shade: number; pad?: [number, number, number] }) {
-  const u = { map: { value: null as THREE.Texture | null }, uT: U.uT, uIn: { value: 0 }, uOut: { value: 0 }, uA: { value: 2 }, uE: { value: 4 }, uO: { value: new THREE.Vector4(o.soft, o.wisp, o.shade, calm ? 1 : 0) }, uPad: { value: new THREE.Vector3(...(o.pad ?? [1, 1, 0])) } };
+  const u = { map: { value: null as THREE.Texture | null }, uT: U.uT, uSolid: { value: 0 }, uIn: { value: 0 }, uOut: { value: 0 }, uA: { value: 2 }, uE: { value: 4 }, uO: { value: new THREE.Vector4(o.soft, o.wisp, o.shade, calm ? 1 : 0) }, uPad: { value: new THREE.Vector3(...(o.pad ?? [1, 1, 0])) } };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 v;uniform sampler2D map;uniform float uT,uIn,uOut,uA,uE;uniform vec4 uO;uniform vec3 uPad;
+    fragmentShader: `varying vec2 v;uniform sampler2D map;uniform float uT,uIn,uOut,uA,uE,uSolid;uniform vec4 uO;uniform vec3 uPad;
       float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
       void main(){
         vec2 q=vec2((v.x-.5)*uPad.x+.5,v.y*uPad.y-uPad.z);float t=uT*(1.-uO.w);
         vec2 em=1./(vec2(uA,1.)*uE),e=q/em; // e is measured in letter heights
+        if(uSolid>.5){ // same hand-cut letters, but solid and still: no threads, no see-through, no drifting
+          vec2 a=vec2(fb(e*1.1),fb(e*1.1+vec2(5.2,1.3)))-.5,b=vec2(fb(e*2.3+a*1.6+1.7),fb(e*2.3+a*1.6+8.3))-.5,o=(a*.10+b*.09)*em;
+          vec4 c=texture2D(map,q-o);float k=smoothstep(.30,.70,c.a),sh=texture2D(map,q-o+vec2(0.,.05)*em,2.6).a*.5;vec3 col=c.rgb/max(c.a,.001)*(.93+.14*fb(e*1.6+4.));
+          gl_FragColor=(vec4(min(col,1.)*k,k)+vec4(.02,.03,.12,1.)*sh*(1.-k))*smoothstep(0.,.45,uIn)*(1.-smoothstep(0.,.5,uOut));return;}
         // slow big swirl, and small swirls carried by it
         vec2 w=vec2(fb(e*1.1+vec2(0.,-t*.42)),fb(e*1.1+vec2(5.2,1.3-t*.36)))-.5;
         vec2 w2=vec2(fb(e*2.3+w*1.6+vec2(1.7,-t*.7)),fb(e*2.3+w*1.6+vec2(8.3,2.8-t*.62)))-.5;

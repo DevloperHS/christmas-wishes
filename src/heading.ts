@@ -17,7 +17,7 @@ export function createHeading(cam: THREE.PerspectiveCamera, calm: boolean) {
     mesh.scale.set(W * unit, H * unit, 1); mesh.position.set((side ? w * 0.035 + W / 2 - w / 2 : 0) * unit, (h / 2 - (cy - (top + tot / 2) / k + H / 2)) * unit, -10);
   }
   return {
-    say(l: Line[], inForm = false) { lines = l; form = inForm; t = 0; leaving = -1; u.uOut.value = 0; draw(); mesh.visible = true; },
+    say(l: Line[], inForm = false, solid = false) { lines = l; u.uSolid.value = solid ? 1 : 0; form = inForm; t = 0; leaving = -1; u.uOut.value = 0; draw(); mesh.visible = true; },
     leave() { if (mesh.visible && leaving < 0) leaving = 0; }, resize() { if (mesh.visible) draw(); }, hide() { mesh.visible = false; },
     update(dt: number) { if (!mesh.visible) return; t += dt; u.uIn.value = Math.min(1, t / (form ? 1.3 : 2.2)); if (leaving >= 0) { leaving += dt / 1.7; u.uOut.value = Math.min(1, leaving); if (leaving >= 1) mesh.visible = false; } },
   };

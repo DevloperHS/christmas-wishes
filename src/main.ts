@@ -204,19 +204,19 @@ function resize() {
   far = fit(3.4, 7.5); endFar = tall ? fit(2.6, 17) : fit(3, 19); endShift = endFar * half * (tall ? (cam.aspect > 0.5 ? 0.45 : 0.38) : 0.47); titleFar = tall && cam.aspect > 0.5 ? 1.2 : 1; titleShift = far * titleFar * half * (tall ? (cam.aspect > 0.5 ? 0.24 : 0.12) : 0); titleX = h * 1.2 > w ? 0 : far * half * cam.aspect * 0.44; unit = Math.min(1, (endFar * half * Math.min(1, cam.aspect * 1.4)) / 25); U.uPx.value = (h * pr) / (2 * half); sky.uD.value = pr * Math.max(0.85, Math.min(1.3, h / 800)); layout(); smoke.resize(); heading.resize();
 }
 addEventListener('resize', resize);
-let intro: Line[] = [];
+let intro: Line[] = [], solid = false; // a received card has solid words, the home screen has smoke
 function dress(c: Card | null) { // put a card's words everywhere; plain text only
-  if (c) Object.assign(card, c); const sent = !!c; $('tt').textContent = sent ? (card.from ? `${card.from} sent you a tiny world` : 'Someone sent you a tiny world') : 'Send someone a tiny world';
-  intro = sent ? [[card.from || 'Someone', 1, true], ['sent you', 0.72], ['a tiny world', 1.12]] : [['Send someone', 0.86], ['a tiny world', 1.16, true]];
+  if (c) Object.assign(card, c); const sent = !!c; $('tt').textContent = sent ? (card.from ? `${card.from} sent you Christmas wishes` : 'Someone sent you Christmas wishes') : 'Send someone Christmas wishes';
+  solid = sent; intro = sent ? [[card.from || 'Someone', 1, true], ['sent you', 0.72], ['Christmas wishes', 1.12]] : [['Send someone', 0.86], ['Christmas wishes', 1.16, true]];
   $('wish').textContent = card.wish; $('from').textContent = card.from ? `from ${card.from}` : ''; $('end').classList.toggle('long', card.wish.length > 70); $('tt').classList.toggle('long', card.from.split(' ').some((x) => x.length > 11)); $('open').textContent = sent ? 'Open it' : 'Just play'; $('open').classList.toggle('quiet', !sent); $('make').classList.toggle('gone', sent);
 }
 dress(decode(location.hash));
 items[4].b.visible = false; hud(); resize(); input.enable(false); input.zoom(0);
 // lights up on the intro and the form; the sound button only shows once there is sound
 const quiet = (on: boolean) => { $('lights').classList.toggle('off', !on); $('mute').classList.toggle('off', on); };
-const maker = createMaker((c) => { dress(c); resize(); begin(); }, () => { if (mode === 'title') { heading.say(intro); $('title').classList.remove('off'); } else heading.leave(); quiet(mode === 'title'); setTimeout(() => (mode === 'end' ? $('own') : $('make')).focus({ preventScroll: true }), 80); }, () => { heading.say([['Make a card', 1, true]], true); quiet(true); $('title').classList.add('off'); });
+const maker = createMaker((c) => { dress(c); resize(); begin(); }, () => { if (mode === 'title') { heading.say(intro, false, solid); $('title').classList.remove('off'); } else heading.leave(); quiet(mode === 'title'); setTimeout(() => (mode === 'end' ? $('own') : $('make')).focus({ preventScroll: true }), 80); }, () => { heading.say([['Make a card', 1, true]], true, true); quiet(true); $('title').classList.add('off'); });
 onTap($('make'), () => maker.open()); onTap($('own'), () => maker.open());
-addEventListener('hashchange', () => { const c = decode(location.hash); if (c) { maker.shut(); dress(c); resize(); reset(); input.enable(false); mode = 'title'; $('hud').classList.add('off'); $('zoom').classList.add('off'); $('title').classList.remove('off'); quiet(true); heading.say(intro); } });
+addEventListener('hashchange', () => { const c = decode(location.hash); if (c) { maker.shut(); dress(c); resize(); reset(); input.enable(false); mode = 'title'; $('hud').classList.add('off'); $('zoom').classList.add('off'); $('title').classList.remove('off'); quiet(true); heading.say(intro, false, solid); } });
 const begin = () => { heading.leave(); quiet(false); audio.start(); $('title').classList.add('off'); reset(); z = 1; canvas.focus({ preventScroll: true }); };
 onTap($('open'), begin);
 onTap($('again'), () => { audio.start(); reset(); canvas.focus({ preventScroll: true }); });
@@ -224,7 +224,7 @@ onTap($('mute'), () => { const on = $('mute').getAttribute('aria-pressed') !== '
 document.addEventListener('visibilitychange', () => audio.sleep(document.hidden));
 
 // warm up the ending while the title is showing, so the fifth gift never freezes the game
-step(0.016); smoke.warm(true); for (const o of [sky.aur, wordP!, nameP!]) o.visible = true; renderer.compile(scene, cam); renderer.render(scene, cam); smoke.warm(false); heading.say(intro); for (const o of [wordP!, nameP!]) o.visible = false;
+step(0.016); smoke.warm(true); for (const o of [sky.aur, wordP!, nameP!]) o.visible = true; renderer.compile(scene, cam); renderer.render(scene, cam); smoke.warm(false); heading.say(intro, false, solid); for (const o of [wordP!, nameP!]) o.visible = false;
 // far away, shadows barely move, so they are redrawn less often
 let shadowTick = 0, lastZ = -1; renderer.shadowMap.autoUpdate = false;
 function draw() { sparks.flush(); if (z < 0.4 || Math.abs(z - lastZ) > 0.0005 || shadowTick++ % 3 === 0) renderer.shadowMap.needsUpdate = true; lastZ = z; renderer.render(scene, cam); }

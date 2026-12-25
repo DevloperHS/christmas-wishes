@@ -43,3 +43,5 @@ Harsh: no smoke on Merry Christmas after all. Solid red and white again, with a 
 
 ### Intro and card form redesign
 Harsh: the intro and Make a card looked bad. Now smoke headings, a string of twinkling lights, snow-topped candy-cane buttons, and the form sits in the night sky. Sized for the short window the Claude app gives (360x659) as well as full screen.
+
+Harsh: say "Christmas wishes", not "a tiny world". No smoke on the Make a card and sent-card headings, same letter style.
