@@ -8,21 +8,18 @@ make the video for X yourself, don't make me screen record.
 
 how
 - your own frame-by-frame recorder on the real build: 1920x1080, 60 fps, a fixed time step, so it is perfectly smooth however slow the machine is.
-- the game's own sound only, made by the same sound code: music box, footsteps, gift pops, crackers. every sound lands on its frame. about -14 LUFS.
-- no buttons or gift counter on screen, except in the shots about making a card.
+- the game's own sound only: music box, soft footsteps, gift chimes, far-off crackers. slower music than in the game. every sound lands on its frame. about -16 LUFS.
+- no buttons, no captions, no names. the only words are "Merry Christmas" in the sky at the end.
 
-the cut, about 40 seconds
-- the first 3 seconds are the single best moment: crackers and northern lights, then "Merry Christmas" and a name appear in the sky.
-- a new shot every 3 seconds or so. never the same shot or angle twice. no logo, no slow intro.
-- most of the good shots in the first half: santa walking out of the village, the zoom out to the whole planet, a gift opening into its message, crackers over the planet, the frozen pond.
-- the middle explains the card with no voice: type one name, tap Share, and the other person sees "[name], you have Christmas wishes".
-- then the reindeer following santa, the train going past, and the big tree lighting up.
-- end bright and wide on the whole planet under the northern lights, with "Make one for someone" and the link.
-- very few words on screen, short and plain, because most people watch with the sound off.
+the film, about 50 seconds, relaxing and soothing
+- a calm walk from gift to gift, in the order of the game: the whole planet from space, the village, the forest camp, the frozen pond, the barn and the reindeer, the big tree, the northern lights.
+- in each place santa strolls up to the gift, it opens, and the place slowly lights up.
+- the camera only glides, slowly, and never cuts hard. every change of place is a long soft dissolve.
+- end wide on the planet: northern lights, a few quiet crackers, then "Merry Christmas". fade out gently.
 
 check
-- look at three pictures of every shot before the full render. fix anything that blocks santa, any camera inside a house, any dark shot.
-- after the render, look at frames from the final file and check length, size, fps and loudness.
+- look at four pictures of every shot before the full render. fix anything in front of the camera.
+- after the render, look at frames from the final file, the dissolves too, and check length, size, fps and loudness.
 ```
 
 Make it again with `pnpm build && node tools/video.mjs`. Add `stills` to see the shots first.

@@ -80,7 +80,7 @@ node tools/near.mjs    # pictures of Santa right next to things, so nothing vani
 node tools/card.mjs    # makes cards through the form, opens their links, tries broken ones
 node tools/reach.mjs   # things really block Santa, and every gift can still be reached
 node tools/tap.mjs     # real taps on three screen sizes
-node tools/video.mjs   # the 40 second video for X, drawn frame by frame, with the game's own sound
+node tools/video.mjs   # the video for X, drawn frame by frame, with the game's own sound
 ```
 
 ## How it was built
