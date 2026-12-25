@@ -56,8 +56,8 @@ who has the link can read the card. Hindi and emoji work, and a broken link stil
 ## Running it locally
 
 ```
-git clone https://github.com/DevloperHS/chirstmas-wishes-.git
-cd chirstmas-wishes-
+git clone https://github.com/DevloperHS/christmas-wishes.git
+cd christmas-wishes
 pnpm install
 pnpm dev          # http://localhost:5173/
 pnpm build        # type-check, then a production build into dist/
