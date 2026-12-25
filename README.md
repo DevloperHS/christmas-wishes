@@ -80,6 +80,7 @@ node tools/near.mjs    # pictures of Santa right next to things, so nothing vani
 node tools/card.mjs    # makes cards through the form, opens their links, tries broken ones
 node tools/reach.mjs   # things really block Santa, and every gift can still be reached
 node tools/tap.mjs     # real taps on three screen sizes
+node tools/video.mjs   # the 40 second video for X, drawn frame by frame, with the game's own sound
 ```
 
 ## How it was built
@@ -88,6 +89,8 @@ It was built with **Claude**, from the prompt in [PROMPT.md](PROMPT.md), in step
 Santa walking on it first, tested on a real phone, then the world, the ending and the card maker. After
 the big steps a separate critic agent played the game and listed what looked wrong. Three rounds of that,
 and what changed after each, are in [notes.md](notes.md).
+
+The video brief is in [VIDEO-PROMPT.md](VIDEO-PROMPT.md), adapted from [rollercoaster](https://github.com/StarKnightt/rollercoaster).
 
 The look and workflow follow [world-taste](https://github.com/StarKnightt/world-taste) by Prasenjit.
 
