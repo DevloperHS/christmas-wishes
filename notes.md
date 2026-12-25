@@ -47,3 +47,5 @@ Harsh: the intro and Make a card looked bad. Now smoke headings, a string of twi
 Harsh: say "Christmas wishes", not "a tiny world". No smoke on the Make a card and sent-card headings, same letter style.
 
 Harsh: gift messages at 20px, no smoke on any other text. Home heading and the name in the sky are solid now. At 20px the old smoke broke the letters, so they are crisper while they hang.
+
+Harsh: plain white text wherever smoke was removed (home, Make a card, sent card, name in the sky). Gift messages unchanged. Merry Christmas keeps its red, white edge and cap.

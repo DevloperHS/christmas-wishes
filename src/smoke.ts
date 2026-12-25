@@ -16,10 +16,9 @@ export function smokeMat(calm: boolean, o: { soft: number; wisp: number; shade: 
       void main(){
         vec2 q=vec2((v.x-.5)*uPad.x+.5,v.y*uPad.y-uPad.z);float t=uT*(1.-uO.w);
         vec2 em=1./(vec2(uA,1.)*uE),e=q/em; // e is measured in letter heights
-        if(uSolid>.5){ // same hand-cut letters, but solid and still: no threads, no see-through, no drifting
-          vec2 a=vec2(fb(e*1.1),fb(e*1.1+vec2(5.2,1.3)))-.5,b=vec2(fb(e*2.3+a*1.6+1.7),fb(e*2.3+a*1.6+8.3))-.5,o=(a*.10+b*.09)*em;
-          vec4 c=texture2D(map,q-o);float k=smoothstep(.30,.70,c.a),sh=texture2D(map,q-o+vec2(0.,.05)*em,2.6).a*.5;vec3 col=c.rgb/max(c.a,.001)*(.93+.14*fb(e*1.6+4.));
-          gl_FragColor=(vec4(min(col,1.)*k,k)+vec4(.02,.03,.12,1.)*sh*(1.-k))*smoothstep(0.,.45,uIn)*(1.-smoothstep(0.,.5,uOut));return;}
+        if(uSolid>.5){ // plain, still words with a soft shadow; they only fade in and out
+          vec4 c=texture2D(map,q);float sh=texture2D(map,q+vec2(0.,.05)*em,2.6).a*.5;
+          gl_FragColor=(c+vec4(.02,.03,.12,1.)*sh*(1.-c.a))*smoothstep(0.,.45,uIn)*(1.-smoothstep(0.,.5,uOut));return;}
         // slow big swirl, and small swirls carried by it
         vec2 w=vec2(fb(e*1.1+vec2(0.,-t*.42)),fb(e*1.1+vec2(5.2,1.3-t*.36)))-.5;
         vec2 w2=vec2(fb(e*2.3+w*1.6+vec2(1.7,-t*.7)),fb(e*2.3+w*1.6+vec2(8.3,2.8-t*.62)))-.5;

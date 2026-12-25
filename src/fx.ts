@@ -53,9 +53,9 @@ export function skyWords(greeting: string, two: boolean) {
 }
 export function nameWords(name: string) {
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 190; const x = cv.getContext('2d')!; let s = 128; const f = () => (x.font = `800 ${s}px "Arial Rounded MT Bold","SF Pro Rounded",ui-rounded,Nunito,Roboto,"Noto Sans Devanagari",system-ui,sans-serif`);
-  f(); while (s > 40 && x.measureText(name).width > 900) { s -= 4; f(); } x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = s * 0.05; x.strokeStyle = '#ffe2a6'; x.strokeText(name, 512, 100); x.fillStyle = '#fff1cf'; x.fillText(name, 512, 100); return { cv, ratio: 190 / 1024, em: s };
+  f(); while (s > 40 && x.measureText(name).width > 900) { s -= 4; f(); } x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = s * 0.05; x.strokeStyle = '#ffffff'; x.strokeText(name, 512, 100); x.fillStyle = '#ffffff'; x.fillText(name, 512, 100); return { cv, ratio: 190 / 1024, em: s };
 }
-/** a flat picture in front of the camera, shown as smoke. It keeps its own colours. */
+/** a flat picture in front of the camera, plain and still. */
 export function plate(cam: THREE.Camera, w: { cv: HTMLCanvasElement; em: number }, order: number, calm: boolean, soft: number, wisp: number) {
   const { mat, u } = smokeMat(calm, { soft, wisp, shade: 0.16, pad: PAD }); u.map.value = smokeMap(w.cv); u.uSolid.value = 1; u.uA.value = w.cv.width / w.cv.height; u.uE.value = w.cv.height / w.em;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(PAD[0], PAD[1]).translate(0, PAD[1] / 2 - PAD[2] - 0.5, 0), mat); m.renderOrder = order; m.frustumCulled = false; cam.add(m);

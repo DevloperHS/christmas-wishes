@@ -207,14 +207,14 @@ addEventListener('resize', resize);
 let intro: Line[] = [];
 function dress(c: Card | null) { // put a card's words everywhere; plain text only
   if (c) Object.assign(card, c); const sent = !!c; $('tt').textContent = sent ? (card.from ? `${card.from} sent you Christmas wishes` : 'Someone sent you Christmas wishes') : 'Send someone Christmas wishes';
-  intro = sent ? [[card.from || 'Someone', 1, true], ['sent you', 0.72], ['Christmas wishes', 1.12]] : [['Send someone', 0.86], ['Christmas wishes', 1.16, true]];
+  intro = sent ? [[card.from || 'Someone', 1], ['sent you', 0.72], ['Christmas wishes', 1.12]] : [['Send someone', 0.86], ['Christmas wishes', 1.16]];
   $('wish').textContent = card.wish; $('from').textContent = card.from ? `from ${card.from}` : ''; $('end').classList.toggle('long', card.wish.length > 70); $('tt').classList.toggle('long', card.from.split(' ').some((x) => x.length > 11)); $('open').textContent = sent ? 'Open it' : 'Just play'; $('open').classList.toggle('quiet', !sent); $('make').classList.toggle('gone', sent);
 }
 dress(decode(location.hash));
 items[4].b.visible = false; hud(); resize(); input.enable(false); input.zoom(0);
 // lights up on the intro and the form; the sound button only shows once there is sound
 const quiet = (on: boolean) => { $('lights').classList.toggle('off', !on); $('mute').classList.toggle('off', on); };
-const maker = createMaker((c) => { dress(c); resize(); begin(); }, () => { if (mode === 'title') { heading.say(intro); $('title').classList.remove('off'); } else heading.leave(); quiet(mode === 'title'); setTimeout(() => (mode === 'end' ? $('own') : $('make')).focus({ preventScroll: true }), 80); }, () => { heading.say([['Make a card', 1, true]], true); quiet(true); $('title').classList.add('off'); });
+const maker = createMaker((c) => { dress(c); resize(); begin(); }, () => { if (mode === 'title') { heading.say(intro); $('title').classList.remove('off'); } else heading.leave(); quiet(mode === 'title'); setTimeout(() => (mode === 'end' ? $('own') : $('make')).focus({ preventScroll: true }), 80); }, () => { heading.say([['Make a card', 1]], true); quiet(true); $('title').classList.add('off'); });
 onTap($('make'), () => maker.open()); onTap($('own'), () => maker.open());
 addEventListener('hashchange', () => { const c = decode(location.hash); if (c) { maker.shut(); dress(c); resize(); reset(); input.enable(false); mode = 'title'; $('hud').classList.add('off'); $('zoom').classList.add('off'); $('title').classList.remove('off'); quiet(true); heading.say(intro); } });
 const begin = () => { heading.leave(); quiet(false); audio.start(); $('title').classList.add('off'); reset(); z = 1; canvas.focus({ preventScroll: true }); };
