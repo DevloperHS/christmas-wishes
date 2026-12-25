@@ -101,7 +101,7 @@ the cloud machine may have no GPU, so never report an fps number from it. ask me
 
 SHIP
 - deploy on vercel.
-- thumbnail.png at 1200x630: the ending shot with the title "Tiny North Pole". use it as the link preview for WhatsApp and X.
+- preview.jpg at 1200x630, under 300 KB: the ending shot with the words "Christmas Wishes". use it as the link preview for WhatsApp and X.
 - open the live link in a fresh browser, make a card, open that card and play it to the end before you say it is done.
 - README: play link, one short description, controls, this prompt, credit to tiny-planet.
 

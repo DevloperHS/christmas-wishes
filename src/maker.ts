@@ -24,7 +24,7 @@ export function createMaker(preview: (c: Card) => void, closed: () => void, open
   const copy = async (u: string) => { try { await navigator.clipboard.writeText(u); return true; } catch { link.focus(); link.select(); try { return document.execCommand('copy'); } catch { return false; } } };
   const share = async () => {
     if (!ok()) return; const c = read(), u = base() + '#' + encode(c); link.value = u; out.hidden = false; let done = false;
-    if (navigator.share && base() !== HOME) { try { await navigator.share({ title: 'Tiny North Pole', text: `${c.to}, I sent you Christmas wishes. ${GREET[c.g]}!`, url: u }); done = true; say.textContent = 'Shared.'; } catch (e) { if ((e as Error).name === 'AbortError') { say.textContent = 'Not sent yet. You can still copy the link.'; done = true; } } }
+    if (navigator.share && base() !== HOME) { try { await navigator.share({ title: 'Christmas wishes', text: `${c.to}, I sent you Christmas wishes. ${GREET[c.g]}!`, url: u }); done = true; say.textContent = 'Shared.'; } catch (e) { if ((e as Error).name === 'AbortError') { say.textContent = 'Not sent yet. You can still copy the link.'; done = true; } } }
     if (!done) say.textContent = (await copy(u)) ? 'Link copied. Paste it in any chat.' : 'Press and hold the link to copy it.';
     out.scrollIntoView({ block: 'nearest' });
   };

@@ -66,7 +66,7 @@ pnpm build        # type-check, then a production build into dist/
 Add `?fps` to the address to see the frame rate.
 
 To put it online, import the repository in Vercel and accept the defaults. Vercel fills in the address
-for link previews. On any other host, build with `SITE_URL=https://your-site pnpm build`.
+for link previews, so WhatsApp, X, Telegram, iMessage and others show a picture card. On any other host, build with `SITE_URL=https://your-site pnpm build`.
 
 The test scripts play the real build in headless Chromium. Run `pnpm exec playwright install chromium`
 and `mkdir -p shots` once, then:

@@ -1,1 +1,6 @@
-{"framework":"vite","buildCommand":"pnpm build","outputDirectory":"dist"}
+{
+  "framework": "vite",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "headers": [{ "source": "/preview.jpg", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }]
+}
