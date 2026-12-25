@@ -48,7 +48,7 @@ who has the link can read the card. Hindi and emoji work, and a broken link stil
 - **Baked lamp light.** Every lamp and window is worked out once at load, so dozens of warm lights cost
   almost nothing. One moon casts the shadows.
 - **One pool of 2,000 sparks** for gift pops, crackers and fountains, moved entirely on the graphics chip.
-- **Smoke letters.** The font only says where the smoke is. A flowing noise bends, thins and tears it.
+- **Smoke gift messages.** The font only says where the smoke is. A flowing noise bends, thins and tears it.
 - **Look-ahead steering**, so Santa walks around things and does not get stuck on them.
 - **Web Audio** for the music box tune, wind, footsteps and crackers.
 - **Playwright and ffmpeg** for the tooling only.

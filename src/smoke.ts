@@ -37,7 +37,7 @@ export function smokeMat(calm: boolean, o: { soft: number; wisp: number; shade: 
         float ta=min(.6,th.a*f*f*(uO.y+2.6*s*(1.1-s)));vec3 tc=mix(th.rgb/max(th.a,.001),vec3(.90,.93,1.),.35);
         vec2 ed=smoothstep(vec2(0.),vec2(.03,.05),v)*smoothstep(vec2(0.),vec2(.03,.14),1.-v);
         float life=uO.w>.5?uIn*(1.-uOut):smoothstep(0.,.12,uIn)*(1.-smoothstep(.86,1.,uOut));
-        float hush=texture2D(map,q,4.2).a*.85*uO.x*(1.-s);  // a faint dark breath behind, only for reading over snow
+        float hush=texture2D(map,q,4.2).a*.6*(1.-s);  // a faint dark breath behind, only for reading over snow
         vec4 r=vec4(tc*ta,ta);r=vec4(col*d,d)+r*(1.-d);r+=vec4(.02,.03,.13,1.)*hush*(1.-r.a);
         gl_FragColor=r*ed.x*ed.y*life;
       }`,
@@ -47,13 +47,13 @@ export function smokeMat(calm: boolean, o: { soft: number; wisp: number; shade: 
 export function smokeMap(cv: HTMLCanvasElement) { const m = new THREE.CanvasTexture(cv); m.premultiplyAlpha = true; m.generateMipmaps = true; m.minFilter = THREE.LinearMipmapLinearFilter; m.colorSpace = THREE.NoColorSpace; return m; }
 export function createSmoke(cam: THREE.PerspectiveCamera, calm: boolean) {
   const cv = document.createElement('canvas'), x = cv.getContext('2d')!;
-  const { mat, u } = smokeMat(calm, { soft: 0.8, wisp: 0.8, shade: 0.3 }), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  const { mat, u } = smokeMat(calm, { soft: 0.3, wisp: 0.7, shade: 0.12 }), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
   mesh.renderOrder = 22; mesh.frustumCulled = false; mesh.visible = false; cam.add(mesh);
   let text = '', t = 0, hold = 4, H = 1, y0 = 0;
   const IN = calm ? 0.6 : 2.4, OUT = calm ? 0.6 : 3.4;
   function draw() {
-    const latin = !/[\u0300-\u1fff\u2e80-\ud7ff]/.test(text); u.uO.value.x = latin ? 0.8 : 0.55; // joined scripts such as Hindi stay joined, and a little crisper
-    const w = innerWidth, h = innerHeight, tall = h > w, W = Math.min(w - 4, tall ? 470 : 660), k = 1024 / W, px = (w < 380 ? 28 : w < 700 && tall ? 31 : h < 520 ? 29 : 42) * k, max = 1024 - 56 * k;
+    const latin = !/[\u0300-\u1fff\u2e80-\ud7ff]/.test(text); u.uO.value.x = latin ? 0.3 : 0.25; // small words need crisp letters; joined scripts such as Hindi a little more
+    const w = innerWidth, h = innerHeight, tall = h > w, W = Math.min(w - 4, tall ? 470 : 660), k = 1024 / W, px = 20 * k, max = 1024 - 56 * k;
     x.font = `${latin ? 600 : 700} ${px}px ${FONT}`; try { (x as any).letterSpacing = `${latin ? px * 0.06 : 0}px`; } catch { /* older browsers */ }
     const wrap = (m: number) => { const o: string[] = []; let l = ''; for (const word of text.split(' ')) { const j = l ? l + ' ' + word : word; if (x.measureText(j).width <= m) { l = j; continue; } if (l) o.push(l); l = ''; for (const c of letters(word)) { if (l && x.measureText(l + c).width > m) { o.push(l); l = ''; } l += c; } } if (l) o.push(l); return o; };
     // same number of lines, but as even as possible, so no word is left alone

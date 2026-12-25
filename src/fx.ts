@@ -57,7 +57,7 @@ export function nameWords(name: string) {
 }
 /** a flat picture in front of the camera, shown as smoke. It keeps its own colours. */
 export function plate(cam: THREE.Camera, w: { cv: HTMLCanvasElement; em: number }, order: number, calm: boolean, soft: number, wisp: number) {
-  const { mat, u } = smokeMat(calm, { soft, wisp, shade: 0.16, pad: PAD }); u.map.value = smokeMap(w.cv); u.uA.value = w.cv.width / w.cv.height; u.uE.value = w.cv.height / w.em;
+  const { mat, u } = smokeMat(calm, { soft, wisp, shade: 0.16, pad: PAD }); u.map.value = smokeMap(w.cv); u.uSolid.value = 1; u.uA.value = w.cv.width / w.cv.height; u.uE.value = w.cv.height / w.em;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(PAD[0], PAD[1]).translate(0, PAD[1] / 2 - PAD[2] - 0.5, 0), mat); m.renderOrder = order; m.frustumCulled = false; cam.add(m);
   return Object.assign(m, { show: (k: number) => { u.uIn.value = k; m.visible = k > 0; }, drop: () => { cam.remove(m); u.map.value!.dispose(); mat.dispose(); m.geometry.dispose(); } });
 }

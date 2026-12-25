@@ -26,9 +26,9 @@ SANTA
 - he walks like a real, heavy, cheerful man: long steps, knees that bend, arms that swing, an easy jog at full speed. no toddler waddle. the beard and hat move gently behind him. he must feel good to just walk around with.
 
 THE GAME
-1. the intro and the card form share the game's look: big chunky words (smoke on the home screen, solid on the card form and on a card someone sent), a string of twinkling lights across the top, snow-topped candy-cane buttons, everything set in the night sky. title: "[from] sent you Christmas wishes" and one button, "Open it". the tap also starts the sound.
+1. the intro and the card form share the game's look: big chunky solid words, a string of twinkling lights across the top, snow-topped candy-cane buttons, everything set in the night sky. title: "[from] sent you Christmas wishes" and one button, "Open it". the tap also starts the sound.
 2. five gifts are lost, one at each place. each sends up a soft beam of light, and a small gold gift at the screen edge points to the nearest one (zoomed out, every gift left has a marker, even those round the back), so nobody gets stuck.
-3. walk into a gift: santa scoops it up, it pops open, and one short line from the sender rises as smoke, gathers into words in the air, stays long enough to read, then blows away as smoke. the letters themselves are made of drifting, see-through smoke, with threads curling off them. no box or background behind it, and it never blocks the next step.
+3. walk into a gift: santa scoops it up, it pops open, and one short line from the sender rises as smoke, gathers into words in the air, stays long enough to read, then blows away as smoke. small, 20px on every screen, and easy to read while they hang. only these gift messages use smoke; all other text is solid. no box or background behind it, and it never blocks the next step.
 4. each gift lights up its own part of the planet and adds one instrument to the music.
 5. the fifth gift is always the one under the big tree. it stays locked until the other four are found.
 6. ending, about 15 seconds, one beat at a time so nothing fights for attention:
