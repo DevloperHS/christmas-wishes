@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createAudio } from './audio';
 import { bake } from './bake';
-import { card, decode, GREET, type Card } from './card';
+import { card, decode, GREET, lines, WISH, type Card } from './card';
 import { createMaker } from './maker';
 import { createDeer } from './deer';
 import { createSparks, nameWords, plate, sign, skyWords } from './fx';
@@ -57,7 +57,7 @@ const dN = world.bed.d.clone(), dF = world.bed.f.clone(); let awake = false, dS 
 function pick(i: number) {
   const it = items[i]; it.got = true; it.pop = 0.001; count++; U.uLit.value[i] = Math.max(U.uLit.value[i], 0.43); sparks.uG.value.copy(n).multiplyScalar(-7);
   t1.copy(it.d).multiplyScalar(R + height(it.d) + 0.6); for (let k = 0; k < 70; k++) { t2.randomDirection().addScaledVector(it.d, 0.9).multiplyScalar(2 + Math.random() * 5); sparks.add(t1, t2, [0xffc850, 0xff5a4a, 0x7fe0a0, 0xffffff][k % 4], T, 0.7 + Math.random() * 0.9, 0.16 + Math.random() * 0.16, k % 5 ? 0 : 5); }
-  hop = 0.001; audio.pop(i); audio.set(count, false); hud(); $('msg').textContent = card.lines[count - 1]; smoke.say(card.lines[count - 1], count === 5);
+  hop = 0.001; audio.pop(i); audio.set(count, false); hud(); { const l = lines(card.to)[count - 1]; $('msg').textContent = l; smoke.say(l, count === 5); }
   if (count === 4) { items[4].b.visible = true; setTimeout(() => audio.ready(), 900); }
   if (count === 5) { mode = 'end'; tE = 0; lastShow = -1; $('zoom').classList.add('off'); input.enable(false); }
 }
@@ -80,7 +80,7 @@ const booms: { t: number; c: number; k: number; cr: boolean }[] = []; let slow =
 const flashC = new THREE.Color();
 let words: ReturnType<typeof skyWords>, wordP: ReturnType<typeof sign> | null = null, nameP: ReturnType<typeof plate> | null = null, lastShow = -1;
 function layout() {
-  const tall = cam.aspect < 1; words = skyWords(GREET[card.g], tall); const nm = nameWords(card.to);
+  const tall = cam.aspect < 1; words = skyWords(GREET, tall); const nm = nameWords(card.to);
   for (const p of [wordP, nameP]) p?.drop();
   wordP = sign(cam, words, 20); nameP = plate(cam, nm, 21, calm, 0.45, 0.9); const h = 2 * 10 * Math.tan((cam.fov * Math.PI) / 360), w = h * cam.aspect, W = tall ? Math.min(w * 0.96, h * 0.62) : Math.min(w * 0.62, h * 1.35), H = W * words.ratio, top = h * (tall ? 0.45 : 0.485) + W * 0.07, short = !tall && innerHeight < 520, W2 = tall ? W * 0.82 : W * (short ? 0.46 : 0.62);
   wordP.scale.set(W, H, 1); wordP.position.set(0, top - H / 2, -10); nameP.scale.set(W2, W2 * nm.ratio, 1); nameP.position.set(0, top - H - W2 * nm.ratio * 0.36, -10);
@@ -206,19 +206,22 @@ function resize() {
 addEventListener('resize', resize);
 let intro: Line[] = [];
 function dress(c: Card | null) { // put a card's words everywhere; plain text only
-  if (c) Object.assign(card, c); const sent = !!c; $('tt').textContent = sent ? (card.from ? `${card.from} sent you Christmas wishes` : 'Someone sent you Christmas wishes') : 'Send someone Christmas wishes';
-  intro = sent ? [[card.from || 'Someone', 1], ['sent you', 0.72], ['Christmas wishes', 1.12]] : [['Send someone', 0.86], ['Christmas wishes', 1.16]];
-  $('wish').textContent = card.wish; $('from').textContent = card.from ? `from ${card.from}` : ''; $('end').classList.toggle('long', card.wish.length > 70); $('tt').classList.toggle('long', card.from.split(' ').some((x) => x.length > 11)); $('open').textContent = sent ? 'Open it' : 'Just play'; $('open').classList.toggle('quiet', !sent); $('make').classList.toggle('gone', sent);
+  if (c) Object.assign(card, c); const sent = !!c; $('tt').textContent = !sent ? 'Send someone Christmas wishes' : card.to ? `${card.to}, you have Christmas wishes` : 'You have Christmas wishes';
+  intro = !sent ? [['Send someone', 0.86], ['Christmas wishes', 1.16]] : card.to ? [[card.to, 1], ['you have', 0.72], ['Christmas wishes', 1.12]] : [['You have', 0.86], ['Christmas wishes', 1.16]];
+  $('open').textContent = sent ? 'Open it' : 'Just play'; $('open').classList.toggle('quiet', !sent); $('make').classList.toggle('gone', sent);
 }
+$('wish').textContent = WISH; if (matchMedia('(pointer:fine)').matches) $('how-1').textContent = 'Use the arrow keys, or drag with the mouse.';
 dress(decode(location.hash));
 items[4].b.visible = false; hud(); resize(); input.enable(false); input.zoom(0);
 // lights up on the intro and the form; the sound button only shows once there is sound
 const quiet = (on: boolean) => { $('lights').classList.toggle('off', !on); $('mute').classList.toggle('off', on); };
-const maker = createMaker((c) => { dress(c); resize(); begin(); }, () => { if (mode === 'title') { heading.say(intro); $('title').classList.remove('off'); } else heading.leave(); quiet(mode === 'title'); setTimeout(() => (mode === 'end' ? $('own') : $('make')).focus({ preventScroll: true }), 80); }, () => { heading.say([['Make a card', 1]], true); quiet(true); $('title').classList.add('off'); });
+const maker = createMaker((c) => { dress(c); resize(); steps(); }, () => { if (mode === 'title') { heading.say(intro); $('title').classList.remove('off'); } else heading.leave(); quiet(mode === 'title'); setTimeout(() => (mode === 'end' ? $('own') : $('make')).focus({ preventScroll: true }), 80); }, () => { heading.say([['Make a card', 1]], true); quiet(true); $('title').classList.add('off'); });
 onTap($('make'), () => maker.open()); onTap($('own'), () => maker.open());
-addEventListener('hashchange', () => { const c = decode(location.hash); if (c) { maker.shut(); dress(c); resize(); reset(); input.enable(false); mode = 'title'; $('hud').classList.add('off'); $('zoom').classList.add('off'); $('title').classList.remove('off'); quiet(true); heading.say(intro); } });
-const begin = () => { heading.leave(); quiet(false); audio.start(); $('title').classList.add('off'); reset(); z = 1; canvas.focus({ preventScroll: true }); };
-onTap($('open'), begin);
+addEventListener('hashchange', () => { const c = decode(location.hash); if (c) { maker.shut(); $('how').classList.add('off'); dress(c); resize(); reset(); input.enable(false); mode = 'title'; $('hud').classList.add('off'); $('zoom').classList.add('off'); $('title').classList.remove('off'); quiet(true); heading.say(intro); } });
+// everyone sees the steps once before the first walk
+const steps = () => { mode = 'title'; $('title').classList.add('off'); $('end').classList.add('off'); $('hud').classList.add('off'); $('zoom').classList.add('off'); input.enable(false); for (const o of [wordP, nameP]) o!.visible = false; quiet(true); heading.say([['How to play', 1]], true); $('how').classList.remove('off'); setTimeout(() => $('go').focus({ preventScroll: true }), 80); };
+const begin = () => { $('how').classList.add('off'); heading.leave(); quiet(false); audio.start(); $('title').classList.add('off'); reset(); z = 1; canvas.focus({ preventScroll: true }); };
+onTap($('open'), steps); onTap($('go'), begin);
 onTap($('again'), () => { audio.start(); reset(); canvas.focus({ preventScroll: true }); });
 onTap($('mute'), () => { const on = $('mute').getAttribute('aria-pressed') !== 'true'; $('mute').setAttribute('aria-pressed', String(on)); audio.mute(on); });
 document.addEventListener('visibilitychange', () => audio.sleep(document.hidden));

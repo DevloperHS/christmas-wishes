@@ -10,7 +10,7 @@ const run=(s,x=0,y=0,z)=>p.evaluate(([s,x,y,z])=>{const T=__tnp;T.inp.x=x;T.inp.
 const snap=async n=>{await p.evaluate(()=>{for(const e of document.querySelectorAll('.ui,.hint'))e.style.transition='none';__tnp.draw()});await p.screenshot({path:O+n+'.png'})};
 const go=(i,back=3.2)=>p.evaluate(([i,back])=>{const T=__tnp,g=T.gifts[i],z=T.world.Z[i],f=z.Z.clone().negate(),d=g.clone().multiplyScalar(14).addScaledVector(z.Z,back).normalize();T.goto(d,f)},[i,back]);
 await run(1.5); if(want.includes('title'))await snap('title');
-await p.evaluate(()=>document.getElementById('open').click()); await run(4); if(want.includes('start'))await snap('start');
+await p.evaluate(()=>document.getElementById('open').click();document.getElementById('go').click()); await run(4); if(want.includes('start'))await snap('start');
 const places={cabin:0,forest:1,pond:2,barn:3,pole:4};
 for(const [k,i] of Object.entries(places)) if(want.includes(k)){await go(i,i===0?2:3.4);await run(.7,0,.3);await snap(k)}
 for(const [k,i] of [['market',5],['igloo',6]]) if(want.includes(k)){await p.evaluate(i=>{const T=__tnp,z=T.world.Z[i];T.goto(z.c.clone().multiplyScalar(14).addScaledVector(z.Z,5.6).normalize(),z.Z.clone().negate())},i);await run(.6,0,.2);await snap(k)}

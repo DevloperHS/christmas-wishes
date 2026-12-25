@@ -2,7 +2,7 @@
 
 A playable Christmas card in the browser, built in Three.js. You walk Santa around a tiny snowy planet
 with a lit-up village, a pine camp, a frozen pond, a red barn and a huge tree at the North Pole. Five
-gifts are lost. Each one opens into a line of smoke written by whoever sent you the card, lights up its
+gifts are lost. Each one opens into a short message written in smoke, lights up its
 part of the planet and adds an instrument to the music. Gravity pulls toward the centre, so you can walk
 all the way round and back to where you started.
 
@@ -33,13 +33,15 @@ A small gold gift points to the next one you have not found.
 
 ## Sending a card
 
-Tap **Make a card**, add their name and yours, pick the words for the sky, and change any of the gift
-messages. **Share** gives you a link.
+Tap **Make a card**, type their name and tap **Share**. That is all. The gift messages are already written.
 
-The whole card lives in the link, after the `#`. There is no server, no login and no tracking. Anyone
+Whoever opens the link sees their name, then four short steps on how to play. When they open the fifth gift,
+"Merry Christmas" and their name light up in the northern lights.
+
+The name lives in the link, after the `#`. There is no server, no login and no tracking. Anyone
 who has the link can read the card. Hindi and emoji work, and a broken link still opens the game.
 
-![The intro, the card form, a card someone sent, and the ending](media/card.jpg)
+![The card form, a card someone sent, the steps, and the ending](media/card.jpg)
 
 ## Tech stack
 

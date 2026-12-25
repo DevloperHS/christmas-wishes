@@ -53,3 +53,5 @@ Harsh: plain white text wherever smoke was removed (home, Make a card, sent card
 Harsh: things vanished when he got close. The whole object used to clear when it stood between the camera and Santa or near the camera. Now it stays, and only a small window opens around Santa.
 
 Harsh: too much to write on the card form. Now two names and two taps; who the card is for picks one of four ready-made sets of words. Links store the set's number, and old links still work.
+
+Harsh: Christmas only, and the sender should type one name and share. Removed the other greetings, the four sets of words, the sender's name and all word editing. The person who opens the link gets four steps before playing. New gift messages; the last one says their name and points at the sky.

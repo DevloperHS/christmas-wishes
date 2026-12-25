@@ -26,17 +26,17 @@ SANTA
 - he walks like a real, heavy, cheerful man: long steps, knees that bend, arms that swing, an easy jog at full speed. no toddler waddle. the beard and hat move gently behind him. he must feel good to just walk around with.
 
 THE GAME
-1. the intro and the card form share the game's look: big chunky plain white words, a string of twinkling lights across the top, snow-topped candy-cane buttons, everything set in the night sky. title: "[from] sent you Christmas wishes" and one button, "Open it". the tap also starts the sound.
+1. the intro and the card form share the game's look: big chunky plain white words, a string of twinkling lights across the top, snow-topped candy-cane buttons, everything set in the night sky. title: "[name], you have Christmas wishes" and one button, "Open it". it shows the steps, and "Start" also starts the sound.
 2. five gifts are lost, one at each place. each sends up a soft beam of light, and a small gold gift at the screen edge points to the nearest one (zoomed out, every gift left has a marker, even those round the back), so nobody gets stuck.
-3. walk into a gift: santa scoops it up, it pops open, and one short line from the sender rises as smoke, gathers into words in the air, stays long enough to read, then blows away as smoke. small, 20px on every screen, and easy to read while they hang. only these gift messages use smoke; all other text is solid and still. no box or background behind it, and it never blocks the next step.
+3. walk into a gift: santa scoops it up, it pops open, and one short line rises as smoke, gathers into words in the air, stays long enough to read, then blows away as smoke. small, 20px on every screen, and easy to read while they hang. only these gift messages use smoke; all other text is solid and still. no box or background behind it, and it never blocks the next step.
 4. each gift lights up its own part of the planet and adds one instrument to the music.
 5. the fifth gift is always the one under the big tree. it stays locked until the other four are found.
 6. ending, about 15 seconds, one beat at a time so nothing fights for attention:
    - the tree lights up, the camera pulls back until the whole planet is in view, and the northern lights spread.
    - crackers: rockets rise from all around the planet with a spark trail and burst Deepavali style, in gold, red, green and white. mix round bursts, slow golden willows and crackling sparkle. a few fountain crackers (anar) spray gold from the snow. start with one rocket, build to a big finish.
-   - at the finish, sparks gather into "Merry Christmas" across the sky: bold rounded letters, santa red with a thick white fluffy edge like his coat trim, solid and sharp, not smoke, with a santa cap on the first letter. on a portrait phone it goes on two lines and fills most of the width. the words follow the greeting the sender picked.
+   - at the finish, sparks gather into "Merry Christmas" across the sky: bold rounded letters, santa red with a thick white fluffy edge like his coat trim, solid and sharp, not smoke, with a santa cap on the first letter. on a portrait phone it goes on two lines and fills most of the width.
    - their name appears under it in warm white. the crackers calm down to a few small ones low and to the sides, never over the text.
-   - then the wish and "from [from]" near the bottom.
+   - then the wish near the bottom.
 7. end card: "Send your own", "Play again".
 
 no score, no timer, no fail state, no instructions screen. if a player needs text to know what to do, the design is wrong.
@@ -48,21 +48,26 @@ CONTROLS
 - landscape must also work.
 
 THE CARD MAKER
-- "Send your own" opens a short form that fits one phone screen. type their name (yours is optional), tap who they are (friend, family, partner, work) and a greeting (Merry Christmas / Happy New Year / Happy Holidays). the tap writes the final wish and all five gift lines. "Change the words" lets people edit any of them, and their own words are never overwritten.
-- every field except their name is already filled with a good default, so it takes 10 seconds.
-- limits: names 20 characters, lines 60, wish 140.
-- "Share" opens the phone's share sheet, with copy link as the fallback.
-- all the text lives in the link after the #, so there is no backend, no login, no database and no tracking.
-- treat link text as untrusted: show it as plain text only, never as HTML. cut anything over the limit. a broken or empty link still plays, with the defaults.
-- names and lines must work in Hindi and with emoji.
+- Christmas only. "Make a card" asks for one thing: the name of the person it is for. everything else is already written.
+- under the box, show the words they will see in the sky: "Merry Christmas, [name]".
+- "Share" opens the phone's share sheet, with copy link as the fallback. "Try it first" plays the card.
+- the name is 20 characters at most, and lives in the link after the #, so there is no backend, no login, no database and no tracking.
+- treat link text as untrusted: show it as plain text only, never as HTML. cut anything over the limit. a broken or empty link still plays.
+- names must work in Hindi and with emoji.
 
-DEFAULT LINES (use these unless the sender writes their own)
-1. "A big thank you, for all the times you made me laugh."
-2. "A long nap. You have earned it."
-3. "Your favourite food, and no dishes to wash."
-4. "A new year that goes easy on you."
-5. "And a big hug, from me to you."
-wish: "Wishing you a warm, bright Christmas." (change the word to match the greeting)
+THE STEPS, shown once before the walk
+1. Walk Santa: drag your finger anywhere (arrow keys or mouse on a computer).
+2. Find the gifts: follow the gold gift at the edge of the screen. walk into a gift to open it.
+3. Go to the big tree: the fifth gift is there. it opens after the other four.
+4. Look up: your message appears in the northern lights.
+
+GIFT MESSAGES
+1. "A thank you, for every day you made better."
+2. "A day off. Nobody needs anything from you."
+3. "The biggest slice of cake. I saved it for you."
+4. "Good luck, for everything you start next year."
+5. "And a big hug. Now look up, [name]."
+wish: "I hope this Christmas is as warm as you make other people feel."
 
 SOUND
 made in code: soft snow crunch, light wind, a tiny pop for each gift, a slow music box tune that is original. it fills out with each gift and swells at the ending. crackers get a soft whistle, a low distant boom and a light crackle, kept under the music and never harsh. mute button always visible.

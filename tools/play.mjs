@@ -5,7 +5,7 @@ const p=await b.newPage({viewport:{width:360,height:800},hasTouch:true,isMobile:
 await p.goto('file://'+process.cwd()+'/dist/index.html'); await p.waitForTimeout(600); await p.evaluate(()=>__tnp.stop());
 const cdp=await p.context().newCDPSession(p), tp=(t,a)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:a.map(([x,y],i)=>({x,y,id:i}))}), inp=()=>p.evaluate(()=>(__tnp.read(),{...__tnp.inp}));
 await tp('touchStart',[[200,500]]);await tp('touchMove',[[200,400]]);console.log('drag on title (should be 0)',await inp());await tp('touchEnd',[]);
-await p.waitForTimeout(400); await p.tap('#open'); await p.waitForTimeout(500); console.log('state',await p.evaluate(()=>__tnp.state()));
+await p.waitForTimeout(400); await p.tap('#open');await p.tap('#go'); await p.waitForTimeout(500); console.log('state',await p.evaluate(()=>__tnp.state()));
 await tp('touchStart',[[200,600]]);await tp('touchMove',[[200,500]]);console.log('drag',await inp());await tp('touchEnd',[]);
 await tp('touchStart',[[100,400]]);await tp('touchStart',[[100,400],[300,400]]);await tp('touchMove',[[160,400],[240,400]]);console.log('pinch',await inp());await tp('touchEnd',[]);await p.waitForTimeout(500);await p.tap('#zoom');await p.waitForTimeout(400);console.log('button',await inp());
 await p.evaluate(()=>{__tnp.inp.zoom=0});
