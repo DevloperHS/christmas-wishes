@@ -59,3 +59,5 @@ Harsh: Christmas only, and the sender should type one name and share. Removed th
 Harsh: no circular window. Everything stays whole, and things block Santa so he has to find another way. Removed the cut-away and the auto steering, made things solid to their real edge (fences too), and the camera climbs over whatever would hide him.
 
 Harsh: add a favicon. A snowy planet in the Santa cap, drawn as public/favicon.svg; the other sizes are made from it.
+
+Harsh: the messages must fit anyone, not only friends and family. Now they tell one short story across the five gifts.

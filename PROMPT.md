@@ -61,13 +61,13 @@ THE STEPS, shown once before the walk
 3. Go to the big tree: the fifth gift is there. it opens after the other four.
 4. Look up: your message appears in the northern lights.
 
-GIFT MESSAGES
-1. "A thank you, for every day you made better."
-2. "A day off. Nobody needs anything from you."
-3. "The biggest slice of cake. I saved it for you."
-4. "Good luck, for everything you start next year."
-5. "And a big hug. Now look up, [name]."
-wish: "I hope this Christmas is as warm as you make other people feel."
+GIFT MESSAGES, one little story that fits anyone, told in the order the gifts are opened
+1. "Someone thought of you today."
+2. "So they hid five gifts on this tiny planet."
+3. "They wanted to make you smile."
+4. "Almost there. One gift left."
+5. "This is the big one. Look up, [name]!"
+wish: "Merry Christmas! Now go and wish them back."
 
 SOUND
 made in code: soft snow crunch, light wind, a tiny pop for each gift, a slow music box tune that is original. it fills out with each gift and swells at the ending. crackers get a soft whistle, a low distant boom and a light crackle, kept under the music and never harsh. mute button always visible.

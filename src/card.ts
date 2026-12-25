@@ -1,9 +1,9 @@
 // The words on the card, and the link that carries the name. The name lives after the # in the link: no server, no login.
 export const GREET = 'Merry Christmas', LIMIT = 20;
-/** what each gift says, in order; the last one points at the sky */
-const LINES = ['A thank you, for every day you made better.', 'A day off. Nobody needs anything from you.', 'The biggest slice of cake. I saved it for you.', 'Good luck, for everything you start next year.'];
-export const WISH = 'I hope this Christmas is as warm as you make other people feel.';
-export const lines = (to: string) => [...LINES, `And a big hug. Now look up${to ? `, ${to}` : ''}.`];
+/** one little story, told across the gifts in the order they are opened; the last one points at the sky */
+const LINES = ['Someone thought of you today.', 'So they hid five gifts on this tiny planet.', 'They wanted to make you smile.', 'Almost there. One gift left.'];
+export const WISH = 'Merry Christmas! Now go and wish them back.';
+export const lines = (to: string) => [...LINES, `This is the big one. Look up${to ? `, ${to}` : ''}!`];
 export interface Card { to: string }
 export const card: Card = { to: '' };
 /** plain text only: no control or direction-flipping characters, cut by whole letters so Hindi and emoji never break */
