@@ -1,9 +1,9 @@
-# Tiny North Pole: build prompt
+# Christmas Wishes: build prompt
 
 ```text
 Before you start: install the skill with `npx -y skills add StarKnightt/world-taste -y`, read its SKILL.md and follow it.
 
-build a small Christmas browser game called Tiny North Pole. it is a playable Christmas card: i send someone a link, they play for about 90 seconds, and it ends on a wish written for them by name.
+build a small Christmas browser game called Christmas Wishes. it is a playable Christmas card: i send someone a link, they play for about 90 seconds, and it ends on a wish written for them by name.
 
 three.js (WebGL2 only, no WebGPU) + vite + typescript, pnpm. ZERO downloaded assets: every model, texture and sound is made in code. small download, under 3 MB total. tell me the final size.
 
@@ -100,7 +100,7 @@ after steps 2, 3 and 4, a separate critic agent plays the build at 390x844, 360x
 - is any text cut off, overlapping or hard to read?
 - does the ending look good enough to screenshot and post?
 - can you read "Merry Christmas" and the name in one second, at 360 wide, with crackers and northern lights behind them?
-fix the biggest problem first. max 3 rounds in total. log every round in notes.md.
+fix the biggest problem first. max 3 rounds in total.
 
 the cloud machine may have no GPU, so never report an fps number from it. ask me to check speed on my phone.
 
