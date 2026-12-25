@@ -146,7 +146,8 @@ media/              pictures for this page
 ## Zero assets
 
 No image, model, font or sound file is loaded by the game. The only pictures in `public/` are the icons and
-the link preview, and both were drawn by code.
+the link preview, and both were drawn by code. The GitHub mark on the home page is from
+[Octicons](https://github.com/primer/octicons), MIT licensed.
 
 ## How it was built
 

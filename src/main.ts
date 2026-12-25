@@ -213,7 +213,7 @@ let intro: Line[] = [];
 function dress(c: Card | null) { // put a card's words everywhere; plain text only
   if (c) Object.assign(card, c); const sent = !!c; $('tt').textContent = !sent ? 'Send someone Christmas wishes' : card.to ? `${card.to}, you have Christmas wishes` : 'You have Christmas wishes';
   intro = !sent ? [['Send someone', 0.86], ['Christmas wishes', 1.16]] : card.to ? [[card.to, 1], ['you have', 0.72], ['Christmas wishes', 1.12]] : [['You have', 0.86], ['Christmas wishes', 1.16]];
-  $('open').textContent = sent ? 'Open it' : 'Just play'; $('open').classList.toggle('quiet', !sent); $('make').classList.toggle('gone', sent);
+  $('open').textContent = sent ? 'Open it' : 'Just play'; $('open').classList.toggle('quiet', !sent); $('make').classList.toggle('gone', sent); $('git').classList.toggle('gone', sent); // the code link is only on the home page, never on a card
 }
 $('wish').textContent = WISH; if (matchMedia('(pointer:fine)').matches) $('how-1').textContent = 'Use the arrow keys, or drag with the mouse.';
 dress(decode(location.hash));
