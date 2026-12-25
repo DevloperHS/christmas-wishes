@@ -49,3 +49,7 @@ Harsh: say "Christmas wishes", not "a tiny world". No smoke on the Make a card a
 Harsh: gift messages at 20px, no smoke on any other text. Home heading and the name in the sky are solid now. At 20px the old smoke broke the letters, so they are crisper while they hang.
 
 Harsh: plain white text wherever smoke was removed (home, Make a card, sent card, name in the sky). Gift messages unchanged. Merry Christmas keeps its red, white edge and cap.
+
+Harsh: things vanished when he got close. The whole object used to clear when it stood between the camera and Santa or near the camera. Now it stays, and only a small window opens around Santa.
+
+Harsh: too much to write on the card form. Now two names and two taps; who the card is for picks one of four ready-made sets of words. Links store the set's number, and old links still work.

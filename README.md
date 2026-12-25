@@ -73,6 +73,7 @@ and `mkdir -p shots` once, then:
 
 ```
 node tools/play.mjs    # a robot player finds all five gifts and plays to the end
+node tools/near.mjs    # pictures of Santa right next to things, so nothing vanishes
 node tools/card.mjs    # makes cards through the form, opens their links, tries broken ones
 node tools/hold.mjs    # walks Santa straight into every obstacle
 node tools/tap.mjs     # real taps on three screen sizes

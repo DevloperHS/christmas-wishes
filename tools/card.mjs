@@ -12,7 +12,7 @@ for(const [to,from,n] of cases){
   const p=await mk(360,800);await p.goto('http://localhost:4173/');await p.waitForTimeout(300);await run(p,1);
   if(n==='plain'){await still(p);await p.screenshot({path:O+'c-home.png'})}
   await p.click('#make');if(n==='plain'){await p.click('#m-share');console.log('no name:',await p.textContent('#m-say'))}
-  await p.fill('#m-to',to);await p.fill('#m-from',from);if(n==='hindi'){await p.click('.chip:nth-child(2)');await p.click('summary');await p.fill('#m-l0','तुम्हारी हर हँसी के लिए शुक्रिया')}
+  await p.fill('#m-to',to);await p.fill('#m-from',from);if(n==='hindi'){await p.click('#m-sky .chip:nth-child(2)');await p.click('#m-who .chip:nth-child(2)');await p.click('summary');await p.fill('#m-l0','तुम्हारी हर हँसी के लिए शुक्रिया')}
   if(n==='plain'){await still(p);await p.screenshot({path:O+'c-form.png'})}
   await p.click('#m-share');await p.waitForTimeout(200);const u=await p.evaluate(()=>navigator.clipboard.readText());console.log(n,await p.textContent('#m-say'),u.length,/^http:\/\/localhost:4173\/#card-[A-Za-z0-9-]+$/.test(u),u.slice(0,90));if(n==='hindi'){await still(p);await p.screenshot({path:O+'c-shared.png'})}
   first??=u;const q=await mk(360,800);await q.goto(u);await q.waitForTimeout(300);await run(q,1);console.log('  title:',await q.textContent('#tt'));if(n==='long'){await still(q);await q.screenshot({path:O+'c-title.png'})}

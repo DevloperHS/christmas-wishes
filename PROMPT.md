@@ -48,7 +48,7 @@ CONTROLS
 - landscape must also work.
 
 THE CARD MAKER
-- "Send your own" opens a simple form: their name, your name, five short lines, final wish, and greeting (Merry Christmas / Happy New Year / Happy Holidays).
+- "Send your own" opens a short form that fits one phone screen. type their name (yours is optional), tap who they are (friend, family, partner, work) and a greeting (Merry Christmas / Happy New Year / Happy Holidays). the tap writes the final wish and all five gift lines. "Change the words" lets people edit any of them, and their own words are never overwritten.
 - every field except their name is already filled with a good default, so it takes 10 seconds.
 - limits: names 20 characters, lines 60, wish 140.
 - "Share" opens the phone's share sheet, with copy link as the fallback.

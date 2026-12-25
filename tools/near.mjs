@@ -1,0 +1,7 @@
+// pictures of Santa right next to things, so nothing vanishes: node tools/near.mjs <name>
+import { chromium } from 'playwright'; const name=process.argv[2]||'n';
+const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:360,height:659}});p.on('pageerror',e=>console.log(e.stack));p.on('console',m=>['error','warning'].includes(m.type())&&!m.text().includes('ReadPixels')&&console.log(m.text().slice(0,900)));await p.addInitScript(()=>{window.requestAnimationFrame=f=>0});
+await p.goto('file://'+process.cwd()+'/dist/index.html');await p.evaluate(()=>{document.getElementById('open').click();for(let i=0;i<240;i++)__tnp.step(1/60)});
+// zone, metres in front of (+) or behind (-) its middle, sideways, and which way the camera looks
+const at=[[0,2.2,0,1],[0,2.2,0,-1],[0,-3.2,0,1],[0,1,2.6,1],[1,2,1,1],[1,-2,0,1],[1,0,-3,-1],[3,-3.6,0,1],[3,3,1,1],[4,-1.9,0,1],[4,2,0,1],[5,-3,0,1],[5,1.6,0,-1],[6,-2.6,0,1]];
+let i=0;for(const a of at){await p.evaluate(([k,f,s,d])=>{const T=__tnp,z=T.world.Z[k],x=z.Z.clone().cross(z.c);T.goto(z.c.clone().multiplyScalar(14).addScaledVector(z.Z,f).addScaledVector(x,s).normalize(),z.Z.clone().multiplyScalar(-d));for(let j=0;j<30;j++)T.step(1/60);for(const e of document.querySelectorAll('.ui,.hint'))e.style.transition='none';T.draw()},a);await p.screenshot({path:`shots/n-${name}-${String(i++).padStart(2,'0')}.png`})}await b.close();

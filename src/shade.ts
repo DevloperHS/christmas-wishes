@@ -7,18 +7,16 @@ export const U = {
 };
 const HASH = `float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-// 1 = solid, 0 = gone. A whole object clears when it stands between the camera and Santa, or right in front of the camera.
-const FADE = `uniform vec3 uSanta;float keepOf(vec4 A,float s){if(A.w<=0.)return 1.;float H=floor(A.w)*.1*s,r=fract(A.w)*10.*s;vec3 u=normalize(A.xyz),a=uSanta-cameraPosition;float L=length(a);a/=L;
- float t=dot(A.xyz+u*H*.5-cameraPosition,a);vec3 q=cameraPosition+a*t-A.xyz;float h=dot(q,u);float k=length(q-u*h);
- float side_=smoothstep(r*.8+.4,r*.8+.46,k),over=smoothstep(H+.4,H+.48,h),past=smoothstep(L-.6,L-.52,t);vec3 c=cameraPosition-A.xyz;float ch=dot(c,u);float near_=max(smoothstep(r+.8,r+.9,length(c-u*ch)),smoothstep(H+1.1,H+1.2,ch));
- return min(max(max(side_,over),past),near_);}`;
-const CLEAR = `{float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vKeep<.99&&vKeep<d+.004)discard;}`;
+// 1 = solid, 0 = gone. Objects stay; only the bit right in front of Santa opens like a small window, and the bit touching the camera melts away.
+const FADE = `uniform vec3 uSanta;float keepAt(vec3 p){vec3 a=uSanta-cameraPosition,d=p-cameraPosition;float L=length(a);a/=L;float t=dot(d,a),k=length(d-a*t),r=1.5*t/L;
+ return min(max(smoothstep(r*.9,r,k),smoothstep(L-.75,L-.6,t)),smoothstep(.7,1.25,length(d)));}`;
+const CLEAR = `if(vCut>.5){float kp=keepAt(vW),d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(kp<.99&&kp<d+.004)discard;}`;
 export function worldMat(ground = false) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uLit: U.uLit, uSanta: U.uSanta, uFlash: U.uFlash, uHalo: U.uHalo, uAur: U.uAur, uFar: U.uFar });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute float aWarm;attribute float aZone;${ground ? '' : 'attribute float aGlow;attribute float aSnow;attribute vec4 aAnc;varying float vKeep;' + FADE}
+      attribute float aWarm;attribute float aZone;${ground ? '' : 'attribute float aGlow;attribute float aSnow;attribute vec4 aAnc;varying float vCut;'}
       uniform float uLit[7];varying vec3 vW;varying vec3 vNW;varying vec3 vK;`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wp=vec4(transformed,1.);vec3 nw=objectNormal;
@@ -27,13 +25,9 @@ export function worldMat(ground = false) {
       #endif
       vW=(modelMatrix*wp).xyz;vNW=mat3(modelMatrix)*nw;float lit=uLit[int(aZone+.5)];
       vK=vec3(aWarm*lit,${ground ? '0.,1.' : 'aGlow*(aGlow>1.5?1.:lit),aSnow'});
-      ${ground ? '' : `#ifdef USE_INSTANCING
-      vKeep=keepOf(vec4(instanceMatrix[3].xyz,aAnc.w),length(instanceMatrix[1].xyz));
-      #else
-      vKeep=keepOf(aAnc,1.);
-      #endif`}`);
+      ${ground ? '' : 'vCut=step(.0001,aAnc.w);'}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vW;varying vec3 vNW;varying vec3 vK;${ground ? '' : 'varying float vKeep;'}uniform vec3 uSanta;uniform vec3 uFlash;uniform float uHalo;uniform float uAur;uniform float uFar;${HASH}`)
+      varying vec3 vW;varying vec3 vNW;varying vec3 vK;${ground ? 'uniform vec3 uSanta;' : 'varying float vCut;' + FADE}uniform vec3 uFlash;uniform float uHalo;uniform float uAur;uniform float uFar;${HASH}`)
       .replace('#include <clipping_planes_fragment>', ground ? '' : CLEAR)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 up=normalize(vW),nw=normalize(vNW);vec3 V=normalize(cameraPosition-vW);
@@ -64,7 +58,7 @@ export function halos(list: Glow[]) {
     uniforms: { uSanta: U.uSanta, uLit: U.uLit, uT: U.uT, uPx: U.uPx, uRise: U.uRise, uFar: U.uFar }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec3 color;attribute vec4 aA,aAnc;${FADE}uniform float uLit[7];uniform float uT,uPx,uRise,uFar;varying vec3 vC;
       void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float l=uLit[int(aA.y+.5)];if(aA.w>=0.)l=smoothstep(0.,.08,uRise-aA.w);
-      float tw=aA.x<.7?.72+.28*sin(uT*(1.5+aA.z*2.)+aA.z*40.):1.;l*=step(.5,keepOf(aAnc,1.));vC=color*l*tw;vec3 d=normalize(-mv.xyz);mv.xyz+=d*.12;
+      float tw=aA.x<.7?.72+.28*sin(uT*(1.5+aA.z*2.)+aA.z*40.):1.;if(aAnc.w>0.)l*=step(.5,keepAt(position));vC=color*l*tw;vec3 d=normalize(-mv.xyz);mv.xyz+=d*.12;
       gl_Position=projectionMatrix*mv;gl_PointSize=l<.01?0.:clamp(aA.x*(1.+1.1*uFar)*uPx/-mv.z,2.,180.);}`,
     fragmentShader: `varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);a=a*a*.55+smoothstep(.24,.0,d)*.8;gl_FragColor=vec4(vC*a,1.);}`,
   }));
