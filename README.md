@@ -15,7 +15,7 @@ No models, textures, fonts or audio were downloaded.
 
 ![Santa finds a gift, the camera pulls back to the whole planet, and the sky fills with crackers](media/tiny-north-pole.gif)
 
-**Play it here:** link coming once it is deployed.
+**Play it here: [christmas-wishes-theta.vercel.app](https://christmas-wishes-theta.vercel.app)**
 
 It works on phones with one thumb, and on a computer with a keyboard or mouse.
 
