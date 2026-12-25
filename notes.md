@@ -55,3 +55,5 @@ Harsh: things vanished when he got close. The whole object used to clear when it
 Harsh: too much to write on the card form. Now two names and two taps; who the card is for picks one of four ready-made sets of words. Links store the set's number, and old links still work.
 
 Harsh: Christmas only, and the sender should type one name and share. Removed the other greetings, the four sets of words, the sender's name and all word editing. The person who opens the link gets four steps before playing. New gift messages; the last one says their name and points at the sky.
+
+Harsh: no circular window. Everything stays whole, and things block Santa so he has to find another way. Removed the cut-away and the auto steering, made things solid to their real edge (fences too), and the camera climbs over whatever would hide him.

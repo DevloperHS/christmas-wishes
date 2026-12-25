@@ -1,0 +1,13 @@
+// can Santa walk to every gift and is he really blocked by things? node tools/reach.mjs
+import { chromium } from 'playwright';
+const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:360,height:659}});p.on('pageerror',e=>console.log(e.stack));await p.addInitScript(()=>{window.requestAnimationFrame=f=>0});
+await p.goto('file://'+process.cwd()+'/dist/index.html');console.log(await p.evaluate(()=>{document.getElementById('open').click();document.getElementById('go').click();const T=__tnp,V=T.n.constructor;for(let i=0;i<240;i++)T.step(1/60);
+ // flood fill over points spread evenly on the planet
+ const N=26000,P=[],free=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.399963;const v=new V(Math.cos(a)*r,y,Math.sin(a)*r);P.push(v);free.push(!T.colliders.some(c=>v.dot(c.d)>Math.cos(c.a+.42/14)))}
+ const cell=.03,key=v=>[v.x,v.y,v.z].map(x=>Math.floor(x/cell)),G=new Map();P.forEach((v,i)=>{if(free[i]){const k=key(v).join();G.has(k)?G.get(k).push(i):G.set(k,[i])}});
+ const seen=new Uint8Array(N);let s=-1,bd=9;P.forEach((v,i)=>{if(free[i]&&v.angleTo(T.n)<bd){bd=v.angleTo(T.n);s=i}});const q=[s];seen[s]=1;const lim=Math.cos(.32/14*1.25);
+ while(q.length){const i=q.pop(),k=key(P[i]);for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)for(const j of G.get([k[0]+x,k[1]+y,k[2]+z].join())||[])if(!seen[j]&&P[i].dot(P[j])>lim){seen[j]=1;q.push(j)}}
+ const gifts=T.gifts.map(g=>P.some((v,i)=>seen[i]&&v.angleTo(g)*14<1.1));const f=free.filter(Boolean).length,r=seen.reduce((a,x)=>a+x,0);
+ // walk straight at every tall thing: he must stop outside it, and must be able to walk away
+ let tried=0,through=0,trapped=0,hidden=0,frames=0;for(const o of T.tall){const e=new V(.3,.5,.8).cross(o.up).normalize();for(let k=0;k<3;k++){const ax=e.clone().applyAxisAngle(o.up,k*2.09),d=o.up.clone().applyAxisAngle(ax,(o.r+2)/14);if(T.colliders.some(c=>c.d.angleTo(d)<c.a+.45/14))continue;T.goto(d,o.up.clone().sub(d));T.inp.x=0;T.inp.y=1;let hit=0;for(let i=0;i<150;i++){T.step(1/60);if(T.n.angleTo(o.up)*14<Math.min(o.r,1.1)*.8)hit=1}tried++;through+=hit;const at=T.n.clone();T.inp.y=-1;for(let i=0;i<90;i++)T.step(1/60);if(T.n.angleTo(at)*14<.8)trapped++;if(T.state().mode!=='play'){document.getElementById('again').click();for(let i=0;i<240;i++)T.step(1/60)}}}
+ return{colliders:T.colliders.length,tall:T.tall.length,openGround:(f/N*100).toFixed(0)+'%',reachable:(r/f*100).toFixed(1)+'%',giftsReachable:gifts,tried,walkedThrough:through,couldNotWalkAway:trapped}}));await b.close();

@@ -51,7 +51,8 @@ who has the link can read the card. Hindi and emoji work, and a broken link stil
   almost nothing. One moon casts the shadows.
 - **One pool of 2,000 sparks** for gift pops, crackers and fountains, moved entirely on the graphics chip.
 - **Smoke gift messages.** The font only says where the smoke is. A flowing noise bends, thins and tears it.
-- **Look-ahead steering**, so Santa walks around things and does not get stuck on them.
+- **Solid world.** Trees, houses and fences block Santa, so the player has to find a way around.
+- **Climbing camera.** Nothing is ever cut away. When something would hide Santa, the camera rises over it.
 - **Web Audio** for the music box tune, wind, footsteps and crackers.
 - **Playwright and ffmpeg** for the tooling only.
 
@@ -77,7 +78,7 @@ and `mkdir -p shots` once, then:
 node tools/play.mjs    # a robot player finds all five gifts and plays to the end
 node tools/near.mjs    # pictures of Santa right next to things, so nothing vanishes
 node tools/card.mjs    # makes cards through the form, opens their links, tries broken ones
-node tools/hold.mjs    # walks Santa straight into every obstacle
+node tools/reach.mjs   # things really block Santa, and every gift can still be reached
 node tools/tap.mjs     # real taps on three screen sizes
 ```
 

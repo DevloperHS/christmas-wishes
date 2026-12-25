@@ -5,20 +5,26 @@ import { C, dir, flatTo, height, offTrack, on, R, stand, track, zone, type Zone 
 import * as P from './props';
 import { halos, U, worldMat, type Glow } from './shade';
 export interface Collider { d: THREE.Vector3; a: number }
+/** something that can stand between the camera and Santa */
+export interface Tall { foot: THREE.Vector3; up: THREE.Vector3; r: number; h: number; cone: boolean }
 
 export function createWorld(scene: THREE.Scene) {
   let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const N = C.pole, Z: Zone[] = [zone(0, C.village, new THREE.Vector3(0, -1, 0)), zone(1, C.forest, C.village), zone(2, C.pond, C.pole), zone(3, C.barn, C.market), zone(4, N, C.village), zone(5, C.market, C.pole), zone(5, C.igloo, C.pond)];
   const parts: Part[][] = Z.map(() => []), glows: Glow[] = [], lamps: { p: THREE.Vector3; r: number; i: number; z: number }[] = [], colliders: Collider[] = [], smokes: THREE.Vector3[] = [];
-  // foot of a thing plus its height and width, so it can clear as a whole when it blocks the view
-  const bb = new THREE.Box3(), one = new THREE.Box3(), pm = new THREE.Matrix4(), anchor = (p: P.Prop, M: THREE.Matrix4): [number, number, number, number] => {
+  // every thing is solid to its real edge: round things get one circle, long ones a row of circles. Tall ones are also listed for the camera.
+  const tall: Tall[] = [], solids: { d: THREE.Vector3; a: number; id: number }[] = [], bb = new THREE.Box3(), one = new THREE.Box3(), pm = new THREE.Matrix4(); let thing = 0;
+  const footprint = (p: P.Prop, M: THREE.Matrix4) => {
     bb.makeEmpty(); for (const x of p.parts) { x.g.computeBoundingBox(); pm.compose(new THREE.Vector3(...(x.p ?? [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(x.r ?? [0, 0, 0]))), new THREE.Vector3(...(x.s ?? [1, 1, 1]))); if (x.m) pm.premultiply(x.m); bb.union(one.copy(x.g.boundingBox!).applyMatrix4(pm)); }
-    const s = M.getMaxScaleOnAxis(), H = bb.max.y * s, r = Math.max(bb.max.x, -bb.min.x, bb.max.z, -bb.min.z) * s, e = M.elements; return H < 0.95 || bb.min.y > 0.6 ? [0, 0, 0, 0] : [e[12], e[13], e[14], Math.floor(H * 10) + Math.min(0.95, r / 10)];
+    const s = M.getMaxScaleOnAxis(), H = bb.max.y * s, hx = ((bb.max.x - bb.min.x) / 2) * s, hz = ((bb.max.z - bb.min.z) / 2) * s, w = Math.max(hx, hz), t = Math.min(hx, hz); if (p.open || H < 0.35 || bb.min.y > 0.6) return;
+    const cone = H / w > 2.4, foot = new THREE.Vector3((bb.min.x + bb.max.x) / 2, 0, (bb.min.z + bb.max.z) / 2).applyMatrix4(M); if (H > 1.7 && w > 0.35) tall.push({ foot, up: foot.clone().normalize(), r: w, h: H, cone });
+    const a = Math.max(0.12, t * (cone ? 0.9 : 0.95)), n = Math.ceil((w - t) / (a * 0.7)), ax = new THREE.Vector3().setFromMatrixColumn(M, hx > hz ? 0 : 2).normalize(); thing++;
+    for (let i = 0; i <= n; i++) solids.push({ d: foot.clone().addScaledVector(ax, n ? (w - t) * ((2 * i) / n - 1) : 0).normalize(), a: a / R, id: thing });
   };
   const extra: Part[] = []; // paths and things in between
   const putM = (list: Part[], id: number, p: P.Prop, M: THREE.Matrix4) => {
-    const an = anchor(p, M); for (const x of p.parts) list.push({ ...x, m: x.m ? M.clone().multiply(x.m) : M, a: an });
-    for (const b of p.bulbs ?? []) glows.push({ p: new THREE.Vector3(...b.p).applyMatrix4(M), c: b.c, s: b.s, z: id, tree: b.tree, a: an });
+    footprint(p, M); for (const x of p.parts) list.push({ ...x, m: x.m ? M.clone().multiply(x.m) : M });
+    for (const b of p.bulbs ?? []) glows.push({ p: new THREE.Vector3(...b.p).applyMatrix4(M), c: b.c, s: b.s, z: id, tree: b.tree });
     for (const l of p.lamps ?? []) lamps.push({ p: new THREE.Vector3(...l.p).applyMatrix4(M), r: l.r, i: l.i, z: id });
     if (p.smoke) smokes.push(new THREE.Vector3(...p.smoke).applyMatrix4(M));
   };
@@ -58,7 +64,7 @@ export function createWorld(scene: THREE.Scene) {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.39; put(4, P.cane(), Math.cos(a) * 4.2, Math.sin(a) * 4.2, -a + Math.PI, 0.15); }
   const PC = [[0xd63b3b, 0xf6efe2], [0x2f7d55, 0xf0c04a], [0x3d6fc4, 0xf6efe2], [0xf0c04a, 0xb8242c], [0x8a4fb0, 0xf0c04a]]; for (let i = 0; i < 9; i++) { const a = 2.3 + i * 0.55, r = 1.95 + (i % 2) * 0.35, [a1, b1] = PC[i % 5]; put(4, P.present(a1, b1, 0.42 + rnd() * 0.35, 0.36 + rnd() * 0.35), Math.cos(a) * r, Math.sin(a) * r, a); }
   // market and igloo
-  put(5, P.stall(0xc92b32), -2.3, -0.8, 0.5, 1.1); put(5, P.stall(0x2f7d55), 0, -1.7, 0, 1.1); put(5, P.stall(0x3d6fc4), 2.3, -0.8, -0.5, 1.1); put(5, P.arch(), 0, 3.1, 0); colliders.push({ d: on(Z[5], -1.7, 3.1), a: 0.15 / R }, { d: on(Z[5], 1.7, 3.1), a: 0.15 / R }); put(5, P.snowman(0x8a4fb0), 3.1, 1.6, -0.7, 0.5); put(5, P.lamp(), -3, 1.7, 0, 0.2);
+  put(5, P.stall(0xc92b32), -2.3, -0.8, 0.5, 1.1); put(5, P.stall(0x2f7d55), 0, -1.7, 0, 1.1); put(5, P.stall(0x3d6fc4), 2.3, -0.8, -0.5, 1.1); put(5, { ...P.arch(), open: true }, 0, 3.1, 0); colliders.push({ d: on(Z[5], -1.7, 3.1), a: 0.15 / R }, { d: on(Z[5], 1.7, 3.1), a: 0.15 / R }); put(5, P.snowman(0x8a4fb0), 3.1, 1.6, -0.7, 0.5); put(5, P.lamp(), -3, 1.7, 0, 0.2);
   poles(5, [[-3.4, 1], [-1.6, 2.4], [1.6, 2.4], [3.4, 0.7]], 2.4, [0xffc060]);
   put(6, P.igloo(), 0, -0.6, 0, 1.6); put(6, P.penguin(), 1.5, 1.9, -0.4, 0.3); put(6, P.penguin(0x3d6fc4), 0.7, 2.6, -0.1, 0.3, 0.8); put(6, P.penguin(0x2f7d55), -1.7, 1.7, 0.7, 0.3, 1.1); put(6, P.crystal(), -2.4, -0.6, 0, 0.35, 1.3); put(6, P.crystal(), 2.3, -1, 1, 0.35); put(6, P.cane(1), -2.6, 1.6, 0.5, 0.15);
 
@@ -86,7 +92,7 @@ export function createWorld(scene: THREE.Scene) {
   // woods, rocks and drifts in the open ground
   const open = (d: THREE.Vector3, r: number) => offTrack(d) * R > 1 + r && Z.every((z) => d.angleTo(z.c) > (4.9 + r) / R) && path.every((p) => d.angleTo(p) > (1 + r) / R) && clear(d, r + 1) && d.angleTo(START) > 0.3;
   const trees: THREE.Matrix4[] = [], v = new THREE.Vector3();
-  for (let i = 0; i < 9000 && trees.length < 105; i++) { v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const grove = Math.sin(v.x * 5 + 1) * Math.sin(v.y * 4 + 2) + Math.sin(v.z * 6); if (grove < -0.15 && rnd() < 0.8) continue; const s = 0.55 + rnd() ** 1.6 * 0.8; if (open(v, 0.68 * s)) { trees.push(stand(v, e1, rnd() * 6, s)); colliders.push({ d: v.clone(), a: (0.68 * s) / R }); } }
+  for (let i = 0; i < 9000 && trees.length < 105; i++) { v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const grove = Math.sin(v.x * 5 + 1) * Math.sin(v.y * 4 + 2) + Math.sin(v.z * 6); if (grove < -0.15 && rnd() < 0.8) continue; const s = 0.55 + rnd() ** 1.6 * 0.8; if (open(v, 0.68 * s)) { trees.push(stand(v, e1, rnd() * 6, s)); colliders.push({ d: v.clone(), a: (0.68 * s) / R }); const foot = new THREE.Vector3().setFromMatrixPosition(trees[trees.length - 1]); tall.push({ foot, up: v.clone(), r: 1.05 * s, h: 3.4 * s, cone: true }); solids.push({ d: v.clone(), a: (0.95 * s) / R, id: ++thing }); } }
   for (let i = 0; i < 400; i++) { v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const k = i % 16; if (!open(v, 0.5)) continue; const M = stand(v, e1, rnd() * 6); if (k === 0) { putM(extra, 5, P.rock(0.35 + rnd() * 0.3), M); colliders.push({ d: v.clone(), a: 0.6 / R }); } else if (k === 1) { putM(extra, 5, P.crystal(), M); colliders.push({ d: v.clone(), a: 0.3 / R }); } else if (k < 5) putM(extra, 5, { parts: [[0, 0, 0.62], [0.62, 0.2, 0.42], [-0.5, 0.3, 0.38]].map(([x, z, r]) => ({ g: new THREE.SphereGeometry(r, 14, 8), c: P.SNOW, p: [x, -0.08, z] as [number, number, number], s: [1.25, 0.5, 1] as [number, number, number] })) }, M); else if (k < 7) { putM(extra, 5, P.bush(), M); colliders.push({ d: v.clone(), a: 0.4 / R }); } else if (k === 7) { putM(extra, 5, P.littleTree(0.5 + rnd() * 0.3), M); colliders.push({ d: v.clone(), a: 0.4 / R }); } }
 
   // --- turn it all into meshes, with lamp light baked in ---
@@ -98,7 +104,7 @@ export function createWorld(scene: THREE.Scene) {
   function mkMesh(g: THREE.BufferGeometry, _: unknown[], id = 5) { if (!g.attributes.aWarm) warm(g, id); const o = new THREE.Mesh(g, mat); o.castShadow = o.receiveShadow = true; scene.add(o); return o; }
   Z.forEach((z, i) => mkMesh(warm(bake(parts[i]), z.id), []));
   mkMesh(warm(bake(extra), 5), []);
-  const tg = bake(P.pine(1, 4, 7, 0x1e5440, 1).map((p) => ({ ...p, a: [0, 0, 0, 34.095] as [number, number, number, number] }))); tg.setAttribute('aWarm', new THREE.BufferAttribute(new Float32Array(tg.attributes.position.count), 1)); tg.setAttribute('aZone', new THREE.BufferAttribute(new Float32Array(tg.attributes.position.count).fill(5), 1));
+  const tg = bake(P.pine(1, 4, 7, 0x1e5440, 1)); tg.setAttribute('aWarm', new THREE.BufferAttribute(new Float32Array(tg.attributes.position.count), 1)); tg.setAttribute('aZone', new THREE.BufferAttribute(new Float32Array(tg.attributes.position.count).fill(5), 1));
   const inst = new THREE.InstancedMesh(tg, mat, trees.length); trees.forEach((m, i) => inst.setMatrixAt(i, m)); inst.castShadow = inst.receiveShadow = true; inst.frustumCulled = false; scene.add(inst);
   // ground
   const g = new THREE.IcosahedronGeometry(1, 44), pos = g.attributes.position, nrm = new Float32Array(pos.count * 3), col = new Float32Array(pos.count * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), p0 = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), c = new THREE.Color(), cs = new THREE.Color(0xdde6fa), cp = new THREE.Color(0xa7b3d4);
@@ -125,9 +131,9 @@ export function createWorld(scene: THREE.Scene) {
     train.forEach((o, i) => { const a = ta - (i ? 0.03 + i * 0.098 : 0) / co; railDir(a, 0, td); railDir(a + 0.02, 0, tf); flatTo(tf.sub(td), td); tx.crossVectors(tf, td); o.matrixAutoUpdate = false; o.matrix.copy(tm.makeBasis(tf, td, tx)).setPosition(td.x * (R + 0.12), td.y * (R + 0.12), td.z * (R + 0.12)); o.matrixWorldNeedsUpdate = true; });
   };
   // gaps too narrow for Santa are closed, so he can never wedge himself between two things
-  const n0 = colliders.length; for (let i = 0; i < n0; i++) for (let j = i + 1; j < n0; j++) { const A = colliders[i], B = colliders[j], g = (A.d.angleTo(B.d) - A.a - B.a) * R; if (g > 0.95 || g < -0.3) continue; const f = A.a * R + Math.max(0, g) / 2, t = f / (A.d.angleTo(B.d) * R); colliders.push({ d: A.d.clone().lerp(B.d, Math.min(0.9, t)).normalize(), a: Math.max(0.15, Math.min(A.a, B.a) * R * 0.8) / R }); }
+  colliders.push(...solids); const own = (c: Collider) => (c as { id?: number }).id; const n0 = colliders.length; for (let i = 0; i < n0; i++) for (let j = i + 1; j < n0; j++) { const A = colliders[i], B = colliders[j]; if (own(A) && own(A) === own(B)) continue; const g = (A.d.angleTo(B.d) - A.a - B.a) * R; if (g > 0.95 || g < -0.3) continue; const f = A.a * R + Math.max(0, g) / 2, t = f / (A.d.angleTo(B.d) * R); colliders.push({ d: A.d.clone().lerp(B.d, Math.min(0.9, t)).normalize(), a: Math.max(0.15, Math.min(A.a, B.a) * R * 0.8) / R }); }
   spin(0.01, N);
   const gifts = [on(Z[0], 0.4, 2.7), on(Z[1], -0.2, 2.7), on(Z[2], 0, 0.3), on(Z[3], -0.9, 2), on(Z[4], 0, 3.3)];
-  return { colliders, gifts, spin, bed: { d: on(Z[3], -2.4, 1.6), f: Z[3].Z.clone().applyAxisAngle(Z[3].c, 0.7) }, Z, trainOn: () => tv > 0.05, stats: { trees: trees.length, lamps: lamps.length, halos: glows.length, clear: track.r * R } };
+  return { colliders, tall, gifts, spin, bed: { d: on(Z[3], -2.4, 1.6), f: Z[3].Z.clone().applyAxisAngle(Z[3].c, 0.7) }, Z, trainOn: () => tv > 0.05, stats: { trees: trees.length, lamps: lamps.length, halos: glows.length, clear: track.r * R } };
 }
 export const START = dir(-13, 16);

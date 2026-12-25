@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export type V3 = [number, number, number];
 /** l = glow strength, n = how much snow settles on top, m = extra placement */
-export interface Part { g: THREE.BufferGeometry; c: number; p?: V3; r?: V3; s?: V3; l?: number; n?: number; m?: THREE.Matrix4; a?: [number, number, number, number] }
+export interface Part { g: THREE.BufferGeometry; c: number; p?: V3; r?: V3; s?: V3; l?: number; n?: number; m?: THREE.Matrix4 }
 const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
 export function bake(parts: Part[]) {
-  return mergeGeometries(parts.map(({ g: g0, c, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], l = 0, n = 1, m: mm, a: an = [0, 0, 0, 0] }) => {
+  return mergeGeometries(parts.map(({ g: g0, c, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], l = 0, n = 1, m: mm }) => {
     const g = g0.index ? g0.toNonIndexed() : g0.clone();
     m.compose(new THREE.Vector3(...p), q.setFromEuler(e.set(...r)), new THREE.Vector3(...s)); if (mm) m.premultiply(mm);
     g.applyMatrix4(m); g.deleteAttribute('uv');
@@ -15,7 +15,6 @@ export function bake(parts: Part[]) {
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
     g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(k).fill(l), 1));
     g.setAttribute('aSnow', new THREE.BufferAttribute(new Float32Array(k).fill(l ? 0 : n), 1));
-    const an4 = new Float32Array(k * 4); for (let i = 0; i < k; i++) an4.set(an, i * 4); g.setAttribute('aAnc', new THREE.BufferAttribute(an4, 4));
     return g;
   }));
 }

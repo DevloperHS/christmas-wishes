@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ball, box, cyl, gable, lathe, pill, prism, tube, type Part, type V3 } from './bake';
 export interface Lamp { p: V3; r: number; i: number }          // light that falls on snow and walls
 export interface Bulb { p: V3; c: number; s: number; tree?: number }          // visible glow
-export interface Prop { parts: Part[]; lamps?: Lamp[]; bulbs?: Bulb[]; smoke?: V3 }
+export interface Prop { parts: Part[]; lamps?: Lamp[]; bulbs?: Bulb[]; smoke?: V3; open?: boolean }
 export const SNOW = 0xeef3ff, WOOD = 0x7a4a2c, DARK = 0x4d2e20, RED = 0xb8242c, GREEN = 0x1f5a3c, CREAM = 0xf3e3c8, WARM = 0xffb55a, GOLD = 0xe9b23c;
 const FAIRY = [0xff4b3a, 0xffc24a, 0x4fd27a, 0x58a8ff, 0xff7ac0];
 const pi = Math.PI;

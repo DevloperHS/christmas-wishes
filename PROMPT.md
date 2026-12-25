@@ -56,7 +56,7 @@ THE CARD MAKER
 - names must work in Hindi and with emoji.
 
 THE STEPS, shown once before the walk
-1. Walk Santa: drag your finger anywhere (arrow keys or mouse on a computer).
+1. Walk Santa: drag your finger anywhere (arrow keys or mouse on a computer). trees and houses block the way, so go around them.
 2. Find the gifts: follow the gold gift at the edge of the screen. walk into a gift to open it.
 3. Go to the big tree: the fifth gift is there. it opens after the other four.
 4. Look up: your message appears in the northern lights.

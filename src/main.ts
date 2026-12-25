@@ -118,7 +118,7 @@ function step(dt: number) {
   let turn = 0, speed = vel.length();
   if (mode === 'end' && tE < 5) { t1.copy(C.village).negate(); camF.applyAxisAngle(n, angle(camF, flat(t1)) * (1 - Math.exp(-2 * dt))); } // village turns to face us
   if (mode === 'end' && speed < 0.1) { t1.copy(camF).negate(); const a = angle(face, t1); turnS += (Math.max(-5, Math.min(5, a * 5)) - turnS) * (1 - Math.exp(-14 * dt)); face.applyAxisAngle(n, turnS * dt); turn = turnS; }
-  else if (speed > 0.03) { const a = angle(face, t1.copy(vel).normalize().applyAxisAngle(n, detour(t1, dt))); turnS += (Math.max(-9, Math.min(9, a * 10)) - turnS) * (1 - Math.exp(-22 * dt)); turn = turnS; face.applyAxisAngle(n, turn * dt); speed *= Math.max(0, Math.cos(a)) ** 0.5; } else turnS = 0;
+  else if (speed > 0.03) { const a = angle(face, t1.copy(vel).normalize()); turnS += (Math.max(-9, Math.min(9, a * 10)) - turnS) * (1 - Math.exp(-22 * dt)); turn = turnS; face.applyAxisAngle(n, turn * dt); speed *= Math.max(0, Math.cos(a)) ** 0.5; } else turnS = 0;
   if (want > 0.01) camF.applyAxisAngle(n, Math.sin(angle(camF, face)) * 0.85 * (speed / MAX) * dt);
   old.copy(n);
   if (speed) { n.applyAxisAngle(ax.crossVectors(n, face).normalize(), (speed * dt) / R); push(n, 0.42); }
@@ -156,6 +156,10 @@ function step(dt: number) {
   cam.position.copy(sN).multiplyScalar(Math.cos(tilt) * rad + ground * (1 - e)).addScaledVector(sF, -Math.sin(tilt) * rad); look.copy(sN).multiplyScalar(R + ground + 1.35).addScaledVector(sF, 1.1).multiplyScalar(1 - e);
   panF += ((mode === 'title' ? titleFar : 1) - panF) * (T < 0.1 ? 1 : 1 - Math.exp(-2.2 * dt)); pan += ((mode === 'title' ? titleShift : 0) - pan) * (T < 0.1 ? 1 : 1 - Math.exp(-2.2 * dt)); const sh = pan * e + endShift * eEnd; if (Math.abs(sh) > 0.01) { t1.copy(cam.position).normalize(); scr.copy(sN).addScaledVector(t1, -sN.dot(t1)).normalize(); cam.position.addScaledVector(scr, sh); look.addScaledVector(scr, sh); }
   panX += ((mode === 'title' ? titleX : 0) - panX) * (T < 0.1 ? 1 : 1 - Math.exp(-2.2 * dt)); if (panX * e > 0.01) { t1.copy(cam.position).sub(look).normalize(); scr.copy(sN).addScaledVector(t1, -sN.dot(t1)).normalize(); scr.cross(t1); cam.position.addScaledVector(scr, -panX * e); look.addScaledVector(scr, -panX * e); }
+  // things stay whole, so when one would hide him the camera climbs over it; it looks a little ahead of his walk and comes down slowly
+  { let want = 0; if (play) { from.copy(sN).multiplyScalar(R + ground + 1.1); t1.subVectors(cam.position, from); want = clearLift(sN, t1, sN); ahead.copy(sN).addScaledVector(face, (speed * 0.4) / R).normalize(); want = Math.max(want, clearLift(ahead, t1, sN)); }
+    if (want >= lift - 0.04) liftHold = 0.35; else liftHold -= dt; if (want > lift || liftHold < 0) lift += (want - lift) * (1 - Math.exp(-(want > lift ? 7 : 1.8) * dt));
+    if (lift > 0.002 && mode !== 'title') { from.copy(sN).multiplyScalar(R + ground + 1.1); arm.subVectors(cam.position, from); arm.applyAxisAngle(lean.crossVectors(arm, sN).normalize(), lift); cam.position.addVectors(from, arm); } }
   cam.up.copy(sN); cam.lookAt(look); cam.updateMatrixWorld();
   moon.target.position.copy(pos).multiplyScalar(1 - e); moon.position.copy(moon.target.position).addScaledVector(n, 14 + 22 * e).addScaledVector(side, 8 * (1 - e)).addScaledVector(t1.crossVectors(sF, sN), 13 * e).addScaledVector(sF, -30 * e); moon.shadow.intensity = 1 - 0.5 * e; moon.intensity = 1.75 - 0.5 * e; U.uFar.value = e;
   const ext = 9 + 11 * e, sc = moon.shadow.camera; if (Math.abs(sc.right - ext) > 0.01) { sc.right = sc.top = ext; sc.left = sc.bottom = -ext; sc.far = 34 + 45 * e; sc.updateProjectionMatrix(); }
@@ -184,19 +188,20 @@ function guide() {
     if (on !== p.on) { p.on = on; p.e.style.opacity = on ? '1' : '0'; }
   });
 }
-// he looks one step ahead and picks the smallest turn that keeps the way clear, so nothing stops him dead
-const near: number[] = []; let bend = 0, bendT = 0;
-function detour(w: THREE.Vector3, dt: number) {
-  near.length = 0; t2.crossVectors(n, w); const reach = 1.0; bendT = Math.max(0, bendT - dt);
-  for (const c of colliders) { const k = n.dot(c.d); if (k < 0.93) continue; const r = c.a * R + 0.45, d = Math.acos(Math.min(1, k)) * R; if (d > r + reach) continue; const x = c.d.dot(w), y = c.d.dot(t2), l = Math.hypot(x, y) || 1; near.push((x / l) * d, (y / l) * d, r); }
-  let best = 0, cost = 99;
-  if (near.length) for (let i = 0; i < 33; i++) {
-    const o = Math.ceil(i / 2) * 0.17 * (i % 2 ? 1 : -1), cs = Math.cos(o), sn = Math.sin(o); let ok = true;
-    for (let j = 0; j < near.length && ok; j += 3) { const x = near[j], y = near[j + 1], r = near[j + 2], f = x * cs + y * sn, d2 = x * x + y * y; if (f <= 0.02) continue; const g = Math.min(f, reach), p2 = d2 - f * f + (f - g) ** 2; if (p2 < (r - 0.02) ** 2 && !(d2 < r * r && f < 0.12 * Math.sqrt(d2))) ok = false; }
-    const v = Math.abs(o) + (bendT > 0 && o * bend < 0 ? 2.2 : 0); if (ok && v < cost) { cost = v; best = o; }
+// Is Santa hidden from a camera sitting along `v`? Walks up the line from his chest and checks it against everything tall.
+const chest = V(), arm = V(), sp = V(), lean = V(), close: { o: (typeof world.tall)[number]; pad: number }[] = [];
+function clearLift(at: THREE.Vector3, v: THREE.Vector3, up: THREE.Vector3) {
+  chest.copy(at).multiplyScalar(R + height(at) + 1.1); close.length = 0;
+  for (const o of world.tall) if (o.foot.distanceToSquared(chest) < 150) { sp.subVectors(chest, o.foot); const h = sp.dot(o.up), k = Math.sqrt(Math.max(0, sp.lengthSq() - h * h)), rad = o.cone ? o.r * (1 - h / o.h) : o.r; close.push({ o, pad: Math.min(o.cone ? 0.6 : 0.4, k - rad - 0.04) }); }
+  if (!close.length) return 0; const L = Math.min(11, v.length()), el = Math.PI / 2 - v.angleTo(up), top = 1.4 - el; lean.crossVectors(v, up).normalize();
+  for (let a = 0; a < top; a += 0.07) {
+    arm.copy(v).normalize().applyAxisAngle(lean, a); let ok = true;
+    for (let t = 0.25; t <= L && ok; t += 0.25) { sp.copy(chest).addScaledVector(arm, t); for (const { o, pad } of close) { t2.subVectors(sp, o.foot); const h = t2.dot(o.up); if (h > o.h + 0.15) continue; if (Math.sqrt(Math.max(0, t2.lengthSq() - h * h)) < (o.cone ? o.r * Math.max(0.06, 1 - h / o.h) : o.r) + pad) { ok = false; break; } } }
+    if (ok) return a;
   }
-  if (Math.abs(best) > 0.05) { bend = best; bendT = 1.3; } return best;
+  return Math.max(0, top);
 }
+let lift = 0, liftHold = 0; const ahead = V(), from = V();
 function push(p: THREE.Vector3, r: number) { for (const c of colliders) { const min = c.a + r / R; if (p.dot(c.d) > Math.cos(min)) { const d = p.angleTo(c.d); if (d < min) p.applyAxisAngle(ax.crossVectors(c.d, p).normalize(), min - d); } } }
 function resize() {
   const w = innerWidth, h = innerHeight, tall = h > w; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = tall ? 54 : 42; dist = tall ? 8.2 : 8.6; high = tall ? 5 : 4.2; cam.updateProjectionMatrix();
@@ -243,5 +248,5 @@ function frame(now: number) {
 requestAnimationFrame(frame);
 void offTrack; void lastBurst;
 // test hook: drive the game by hand
-(window as any).__tnp = { stop: () => { auto = false; }, inp, step, read: () => input.read(inp), draw, n, face, camF, info: renderer.info, colliders, santa, deer, gifts, cam, scene, world, U, dress, resize, sky, smoke, heading, thumb: () => { const w = skyWords('Christmas Wishes', false), h = 2 * 10 * Math.tan((cam.fov * Math.PI) / 360), o = sign(cam, w, 30); o.show(1); o.scale.set(h * 1.25, h * 1.25 * w.ratio, 1); o.position.set(0, h * 0.32, -10); wordP!.visible = nameP!.visible = false; cam.zoom = 1.4; cam.updateProjectionMatrix(); U.uPx.value *= 1.4; o.scale.multiplyScalar(1 / 1.25); o.position.y = h * 0.245; draw(); }, wordP: () => wordP, nameP: () => nameP, tri: () => { const o: any[] = []; scene.traverse((x: any) => { if (x.isMesh) { const g = x.geometry, k = (g.index ? g.index.count : g.attributes.position.count) / 3; o.push([Math.round(k * (x.count ?? 1)), x.castShadow]); } }); return o.sort((a, b) => b[0] - a[0]).slice(0, 14).join(' | '); }, speed: () => sm, state: () => ({ mode, count, tE, z, awake }), deerN: dR,
+(window as any).__tnp = { stop: () => { auto = false; }, inp, step, read: () => input.read(inp), draw, n, face, camF, info: renderer.info, colliders, santa, deer, gifts, cam, scene, world, U, dress, resize, sky, smoke, heading, thumb: () => { const w = skyWords('Christmas Wishes', false), h = 2 * 10 * Math.tan((cam.fov * Math.PI) / 360), o = sign(cam, w, 30); o.show(1); o.scale.set(h * 1.25, h * 1.25 * w.ratio, 1); o.position.set(0, h * 0.32, -10); wordP!.visible = nameP!.visible = false; cam.zoom = 1.4; cam.updateProjectionMatrix(); U.uPx.value *= 1.4; o.scale.multiplyScalar(1 / 1.25); o.position.y = h * 0.245; draw(); }, wordP: () => wordP, nameP: () => nameP, tri: () => { const o: any[] = []; scene.traverse((x: any) => { if (x.isMesh) { const g = x.geometry, k = (g.index ? g.index.count : g.attributes.position.count) / 3; o.push([Math.round(k * (x.count ?? 1)), x.castShadow]); } }); return o.sort((a, b) => b[0] - a[0]).slice(0, 14).join(' | '); }, speed: () => sm, lift: () => lift, tall: world.tall, state: () => ({ mode, count, tE, z, awake }), deerN: dR,
   goto: (d: THREE.Vector3, f: THREE.Vector3) => { n.copy(d).normalize(); flat(camF.copy(f)); face.copy(camF); side.crossVectors(camF, n); vel.set(0, 0, 0); first = true; tP = 9; step(0.016); } };

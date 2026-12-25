@@ -9,13 +9,17 @@ await p.waitForTimeout(400); await p.tap('#open');await p.tap('#go'); await p.wa
 await tp('touchStart',[[200,600]]);await tp('touchMove',[[200,500]]);console.log('drag',await inp());await tp('touchEnd',[]);
 await tp('touchStart',[[100,400]]);await tp('touchStart',[[100,400],[300,400]]);await tp('touchMove',[[160,400],[240,400]]);console.log('pinch',await inp());await tp('touchEnd',[]);await p.waitForTimeout(500);await p.tap('#zoom');await p.waitForTimeout(400);console.log('button',await inp());
 await p.evaluate(()=>{__tnp.inp.zoom=0});
-const legs=await p.evaluate(()=>{const T=__tnp,V=T.n.constructor,out=[];const order=[0,4,1,3,2,4];let t=0,deer=null;
- for(const g of order){const t0=t;let stuck=0,side=1,av=0;const c0=T.state().count;while(t-t0<90){const d=T.gifts[g],up=T.n,to=d.clone().addScaledVector(up,-d.dot(up)).normalize(),r=new V().crossVectors(T.camF,up);
-  if(av>0){av-=1/60;to.applyAxisAngle(up,side*1.25)}
-  T.inp.x=to.dot(r);T.inp.y=to.dot(T.camF);T.step(1/60);t+=1/60;stuck=T.speed()<1.6?stuck+1:0;if(stuck>25){av=.9;side=-side;stuck=0}
-  if(T.state().awake&&deer===null)deer=+t.toFixed(1); if(T.state().count>c0||(g===4&&c0<4&&T.n.angleTo(d)*14<1.2))break}
+// the robot plans its way around things, like a player who can see them
+const legs=await p.evaluate(()=>{const T=__tnp,V=T.n.constructor,out=[];const N=26000,P=[],free=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.399963,v=new V(Math.cos(a)*r,y,Math.sin(a)*r);P.push(v);free.push(!T.colliders.some(c=>v.dot(c.d)>Math.cos(c.a+.47/14)))}
+ const key=v=>[v.x,v.y,v.z].map(x=>Math.floor(x/.04)),G=new Map();P.forEach((v,i)=>{if(free[i]){const k=key(v).join();G.has(k)?G.get(k).push(i):G.set(k,[i])}});const near=(v,f)=>{const k=key(v);for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)for(const j of G.get([k[0]+x,k[1]+y,k[2]+z].join())||[])f(j)};
+ const field=g=>{const D=new Float32Array(N).fill(1e9),q=[];P.forEach((v,i)=>{if(free[i]&&v.angleTo(g)*14<1){D[i]=v.angleTo(g);q.push(i)}});for(let h=0;h<q.length;h++){const i=q[h];near(P[i],j=>{const d=P[i].angleTo(P[j]);if(d<.04&&D[i]+d<D[j]-1e-5){D[j]=D[i]+d;q.push(j)}})}return D};
+ let t=0,deer=null,hidden=0,run=0,longest=0,lifted=0;const s=new V(),a=new V(),sp=new V(),q=new V();
+ const covered=()=>{s.copy(T.santa.root.position).addScaledVector(T.n,1.1);a.subVectors(T.cam.position,s);const L=a.length();a.normalize();for(const o of T.tall){if(o.foot.distanceTo(s)>12)continue;for(let k=.3;k<L;k+=.2){sp.copy(s).addScaledVector(a,k);q.subVectors(sp,o.foot);const h=q.dot(o.up);if(h<o.h&&h>0&&Math.sqrt(Math.max(0,q.lengthSq()-h*h))<(o.cone?o.r*(1-h/o.h):o.r*.9))return true}}return false};
+ for(const g of [0,4,1,3,2,4]){const t0=t,c0=T.state().count,D=field(T.gifts[g]);while(t-t0<90){let best=-1,bd=1e9;near(T.n,j=>{const d=T.n.angleTo(P[j]);if(d>.018&&d<.05&&D[j]+d<bd){bd=D[j]+d;best=j}});const d=best<0?T.gifts[g]:P[best],up=T.n,to=d.clone().addScaledVector(up,-d.dot(up)).normalize(),r=new V().crossVectors(T.camF,up);
+  T.inp.x=to.dot(r);T.inp.y=to.dot(T.camF);T.step(1/60);t+=1/60;if(covered()){hidden++;run++;longest=Math.max(longest,run)}else run=0;if(T.lift()>.1)lifted++;
+  if(T.state().awake&&deer===null)deer=+t.toFixed(1); if(T.state().count>c0||(g===4&&c0<4&&T.n.angleTo(T.gifts[4])*14<1.2))break}
   out.push([g,+(t-t0).toFixed(1),T.state().count])}
- return {out,total:+t.toFixed(1),deerWoke:deer,mode:T.state().mode}});
+ return {out,total:+t.toFixed(1),deerWoke:deer,mode:T.state().mode,santaHidden:(hidden/t/.6).toFixed(1)+'%',longestHidden:(longest/60).toFixed(2)+'s',cameraRaised:(lifted/t/.6).toFixed(0)+'%'}});
 console.log(legs);
 console.log('ending', await p.evaluate(()=>{for(let i=0;i<60*20;i++)__tnp.step(1/60);__tnp.draw();const v=e=>!document.querySelector(e).classList.contains('off');return {t:__tnp.state().tE,again:v('#again'),msg:__tnp.smoke.busy(),hud:v('#hud')}}));
 await p.waitForTimeout(900); await p.tap('#again'); await p.waitForTimeout(500); console.log('again',await p.evaluate(()=>__tnp.state()));
